@@ -4034,5 +4034,26 @@
   "validityOptions": {
     "": "Platný",
     "yes": "Neplatný"
+  },
+  "colorsConfig": {
+    "title": "Konfigurace barev",
+    "legend": "Konfigurace barev",
+    "field": "Pole pro aplikace",
+    "color": "Barva textu",
+    "bgcolor": "Barva pozadí",
+    "operator": {
+      "title": "Podminka",
+      "exists": "Ma hodnotu",
+      "equals": "Hodnota je presne",
+      "contains": "Hodnota obsahuje",
+      "greater": "Hodnota je vetsi nez",
+      "smaller": "Hodnota je mensi nez"
+    },
+    "scope": {
+      "title": "Oblast",
+      "row": "Cely radek",
+      "cell": "Bunka"
+    },
+    "value": "Hodnota"
   }
 }
