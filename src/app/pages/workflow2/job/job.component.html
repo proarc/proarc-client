@@ -2,11 +2,11 @@
 <mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
 }
 <div class="pagehead">
-  <h1>Detail záměru – Výběr k digitalizaci</h1>
-  <div class="actions">
-    <button class="btn warn" id="btnFlag">⚠ Nahlásit k revizi</button>
-    <button class="btn warn" id="btnDiscard">🚫 Vyřadit</button>
-  </div>
+    <h1>Detail záměru – Výběr k digitalizaci</h1>
+    <div class="actions">
+        <button class="btn warn" id="btnFlag">⚠ Nahlásit k revizi</button>
+        <button class="btn warn" id="btnDiscard">🚫 Vyřadit</button>
+    </div>
 </div>
 @if(job) {
 <div class="headcard">
@@ -18,19 +18,21 @@
     <div class="stat">
         <div>
             <div class="k">Aktuální krok</div>
-            <div class="v" id="aktKrokVal" style="color:var(--pa-link)">{{ job.taskLabel }}</div>
+            <div class="v" id="aktKrokVal" style="color:var(--pa-link)" [title]="job.nextTaskHint">{{ job.nextTaskLabel
+                }}</div>
         </div>
         <div>
             <div class="k">Stav položky</div>
-            <div class="v"><span class="badge b-info" id="stavPolozky">{{ job.state }}</span><span id="revizeBadge"></span>
+            <div class="v"><span class="badge b-info" id="stavPolozky">{{ job.state }}</span><span
+                    id="revizeBadge"></span>
             </div>
         </div>
         <div>
             <div class="k">Priorita</div>
             <div class="v"><select class="prio-sel" [(ngModel)]="job.priority">
-                @for(pr of wfconfig.priorities; track pr) {
+                    @for(pr of wfconfig.priorities; track pr) {
                     <option [value]="pr.code">{{ pr.value }}</option>
-                }
+                    }
                 </select></div>
         </div>
         <div>
@@ -60,24 +62,99 @@
 </div>
 
 <div class="panel">
-  <div class="ph">Bibliografické údaje</div>
-  <div class="pb">
-    <div class="bib-grid">
-      <span class="k">Název</span><span>Dějiny národa českého v Čechách a v Moravě</span>
-      <span class="k">Rok vydání</span><span>1848–1876</span>
-      <span class="k">Signatura</span><span>K 12345</span>
-      <span class="k">Čárový kód</span><span>BC123456</span>
-      <span class="k">ČNB</span><span>cnb002345678</span>
-      <span class="k">ISBN</span><span>—</span>
-      <span class="k">Sysno</span><span>000123456</span>
-      <span class="k">Rozsah</span><span>5 sv.</span>
-      <span class="k">Licence</span><span>— (návrh se řeší v kroku 5)</span>
-      <span class="k">Sbírka</span><span>— (návrh se řeší v kroku 5)</span>
-      <span class="k">Digitalizační projekt</span><span>NDK 2026</span>
-      <span class="k">Datum vytvoření</span><span>20. 04. 2025 09:00</span>
-      <span class="k">Datum poslední úpravy</span><span>24. 04. 2025 09:01</span>
+    <div class="ph">Bibliografické údaje</div>
+    <div class="pb">
+        <div class="bib-grid">
+            <span class="k">Název</span><span>{{ physicalDocument?.label }}</span>
+            <span class="k">Rok vydání</span><span>{{ physicalDocument?.year }}</span>
+            <span class="k">Signatura</span><span>{{ physicalDocument?.signature }}</span>
+            <span class="k">Čárový kód</span><span>{{ physicalDocument?.barcode }}</span>
+            <span class="k">ČNB</span><span></span>
+            <span class="k">ISBN</span><span></span>
+            <span class="k">Sysno</span><span>{{ physicalDocument?.field001 }}</span>
+            <span class="k">Rozsah</span><span></span>
+            <span class="k">Licence</span><span></span>
+            <span class="k">Sbírka</span><span></span>
+            <span class="k">Digitalizační projekt</span><span></span>
+            <span class="k">Datum vytvoření</span><span></span>
+            <span class="k">Datum poslední úpravy</span><span></span>
+        </div>
     </div>
-  </div>
+</div>
+
+<div class="layout">
+    <div class="timeline" id="timeline">
+        @for(task of tasks; track task) {
+        <div class="tl-step" [class.sel]="task.selected" (click)="selectTask(task)">
+            <div><span class="tl-num" [class.done]="task.closed" [class.cur]="task.profileName === job.nextTaskId">{{
+                    task.closed ? '✓' : task.order}}</span></div>
+            <div>
+                <div class="tl-name">{{ task.profileLabel }}</div>
+                <div class="subtle">Automatický · Systém</div>
+            </div>
+            <div class="tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}<br>Dokončeno {{ task.closed ?
+                (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</div>
+            <div><span class="badge" [class]="'b-'+task.state">{{ task.state }}</span></div>
+        </div>
+        }
+        <!-- <div class="tl-step">
+      <div><span class="tl-num done">✓</span></div>
+      <div><div class="tl-name">Kontrola duplicit v Registru digitalizace</div><div class="subtle">Automatický · Systém</div></div>
+      <div class="tl-times">Zahájeno 20.04. 09:02<br>Dokončeno 20.04. 09:03</div>
+      <div><span class="badge b-ok">Dokončeno</span></div></div><div class="tl-step">
+      <div><span class="tl-num done">✓</span></div>
+      <div><div class="tl-name">Kontrola v SDNNT</div><div class="subtle">Automatický · Systém</div></div>
+      <div class="tl-times">Zahájeno 20.04. 09:03<br>Dokončeno 20.04. 09:04</div>
+      <div><span class="badge b-ok">Dokončeno</span></div></div><div class="tl-step">
+      <div><span class="tl-num done">✓</span></div>
+      <div><div class="tl-name">Kontrola v Souborném katalogu</div><div class="subtle">Automatický · Systém</div></div>
+      <div class="tl-times">Zahájeno 20.04. 09:04<br>Dokončeno 20.04. 09:04</div>
+      <div><span class="badge b-ok">Dokončeno</span></div></div><div class="tl-step">
+      <div><span class="tl-num cur">5</span></div>
+      <div><div class="tl-name">Návrh licence a zpřístupnění</div><div class="subtle">Poloautomatický · Kurátoři DK · Lucie Benešová</div></div>
+      <div class="tl-times">Zahájeno 24.04. 09:01<br>Dokončeno —</div>
+      <div><span class="badge b-info">Probíhá</span></div></div><div class="tl-step">
+      <div><span class="tl-num ">6</span></div>
+      <div><div class="tl-name">Rekatalogizace<span class="tl-opt">volitelný</span></div><div class="subtle">Manuální · Katalogizátoři</div></div>
+      <div class="tl-times">Zahájeno —<br>Dokončeno —</div>
+      <div><span class="badge b-wait">Čeká</span></div></div><div class="tl-step">
+      <div><span class="tl-num ">7</span></div>
+      <div><div class="tl-name">Odeslání k přípravě do digitalizace</div><div class="subtle">Manuální · Kurátoři DK</div></div>
+      <div class="tl-times">Zahájeno —<br>Dokončeno —</div>
+      <div><span class="badge b-wait">Čeká</span></div></div> -->
+
+    </div>
+
+    @if(selectedtask) {
+    <div class="detailpanel" id="panel">
+        <h3>Detail kroku – {{selectedtask?.order}}. {{ selectedtask?.profileLabel }}</h3>
+        <div class="dp-done">✓ Dokončil: <b>—</b> · 20.04. 09:02</div>
+        <div class="dp-kv">
+            <span class="k">Typ kroku</span><span>Automatický</span>
+            <span class="k">Přiřazeno</span><span>—</span>
+            <span class="k">Skupina</span><span>Systém</span>
+            <span class="k">Stav</span><span><span class="badge b-ok"> {{ selectedtask?.state }}</span></span>
+
+            <span class="k">Zahájeno</span><span>20.04. 09:02</span>
+
+        </div>
+        <div class="dp-sec">
+            <div class="t">Popis kroku</div>
+            <div>{{ selectedtask?.note }}</div>
+        </div>
+        <div class="dp-sec">
+            <div class="t">Výstupy kroku</div>
+            <ul>
+                <li>Bez nalezené duplicity</li>
+            </ul>
+        </div>
+
+        <div class="dp-sec" style="display:flex;gap:8px;flex-wrap:wrap">
+
+
+        </div>
+    </div>
+    }
 </div>
 
 }

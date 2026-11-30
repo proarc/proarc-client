@@ -1,0 +1,104 @@
+/* ---- layout: rail + skrytelný panel modulů + hlavní plocha ---- */
+  .wf-shell{display:flex;align-items:stretch}
+  .wf-rail{flex:0 0 30px;width:30px;background:#eef0f2;border-right:1px solid var(--pa-border-light);display:flex;flex-direction:column;align-items:center;padding-top:10px}
+  .wf-rail button{border:1px solid var(--pa-border);background:#fff;border-radius:3px;width:22px;height:22px;font-size:11px;color:var(--pa-label);display:flex;align-items:center;justify-content:center}
+  .wf-rail button:hover{background:#f0f0f0}
+  .wf-side{flex:0 0 250px;width:250px;background:#fbfbfc;border-right:1px solid var(--pa-border-light);overflow:hidden;transition:fplex-basis .15s ease,width .15s ease}
+  .wf-side.collapsed{flex:0 0 0;width:0;border-right:0}
+  .wf-side-head{padding:12px 14px 8px;font-size:10.5px;color:var(--pa-label);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  .mod-box{display:flex;align-items:center;gap:10px;padding:14px 14px;border-top:1px solid var(--pa-border-light);cursor:pointer;white-space:nowrap}
+  .mod-box:first-of-type{border-top:1px solid var(--pa-border-light)}
+  .mod-box:hover{background:var(--pa-row-hover)}
+  .mod-box.active{background:var(--pa-row-sel);font-weight:bold;box-shadow:inset 3px 0 0 var(--pa-blue)}
+  .mod-box .mod-ic{font-size:21px;width:26px;text-align:center;flex:0 0 auto}
+  .mod-box .mod-name{font-size:12.5px;line-height:1.35;white-space:normal}
+  .mod-box.disabled{cursor:not-allowed;color:#a3a8ad;background:#f4f4f5}
+  .mod-box.disabled:hover{background:#f4f4f5}
+  .mod-box.disabled .mod-ic{opacity:.45}
+  .mod-soon{margin-left:auto;font-size:9.5px;background:#dcdfe3;color:#6a6a6a;padding:2px 6px;border-radius:8px;flex:0 0 auto}
+  .wf-main{flex:1 1 auto;min-width:0}
+
+  /* ---- drobečková navigace ---- */
+  .wf-crumb{font-size:11.5px;color:var(--pa-label);padding:12px 18px 0}
+  .wf-crumb a{color:var(--pa-link);cursor:pointer}
+  .wf-crumb .sep{margin:0 6px;color:#c2c2c2}
+  .wf-crumb .cur{color:var(--pa-text);font-weight:bold}
+
+  /* ---- prázdný stav ---- */
+  .wf-empty{padding:60px 30px;text-align:center;color:var(--pa-label)}
+  .wf-empty .big{font-size:30px;margin-bottom:10px}
+
+  /* ---- seznam workflows v modulu ---- */
+  .wflist{padding:14px 18px}
+  .wf-row{display:flex;align-items:center;gap:18px;padding:16px 18px;border:1px solid var(--pa-border-light);border-radius:4px;background:#fff;margin-bottom:10px;cursor:pointer}
+  .wf-row:hover{border-color:var(--pa-blue);background:var(--pa-row-hover)}
+  .wf-row-main{flex:1;min-width:0}
+  .wf-row-title{font-size:14px;font-weight:bold}
+  .wf-row-title .ver{font-weight:normal;color:var(--pa-label);margin-left:6px;font-size:12px}
+  .wf-row-sub{color:var(--pa-label);font-size:11.5px;margin-top:2px}
+  .wf-row-stats{display:flex;gap:22px;flex:0 0 auto}
+  .stat{font-size:11px;color:var(--pa-label);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
+  .stat b{font-size:18px;color:var(--pa-blue-dark);line-height:1.1}
+  .stat.hotovo b{color:var(--ok)}
+  .wf-row-arrow{font-size:20px;color:var(--pa-label);flex:0 0 auto}
+
+  /* ---- výběr položek pro export CSV ---- */
+  .rowchk,#csvSelAll{width:14px;height:14px;cursor:pointer;vertical-align:middle}
+
+  /* ---- řádková akce Vyřadit ---- */
+  .row-discard{border:1px solid var(--pa-border);background:#fff;border-radius:3px;width:20px;height:20px;line-height:1;font-size:11px;color:var(--pa-label);cursor:pointer;vertical-align:middle;margin-left:4px}
+  .row-discard:hover{background:#f0f0f0;color:var(--pa-text)}
+
+  /* ---- indikátor "vyžaduje revizi" u kroku ---- */
+  .revize-flag{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--warn);color:#fff;font-size:10px;font-weight:bold;margin-right:5px;vertical-align:middle;cursor:help}
+
+  /* ---- záložky Otevřené/Všechny nad tabulkou ---- */
+  #wfTabs{padding:0 18px;background:#fff}
+
+  /* ---- filtr nad každým sloupcem tabulky ---- */
+  .filterrow th{background:#fbfbfc;padding:5px 8px;position:sticky;top:32px;z-index:1;border-bottom:1px solid var(--pa-border-light)}
+  .filterrow select,.filterrow input{width:100%;box-sizing:border-box;border:1px solid var(--pa-border);background:#fff;padding:4px 6px;font-size:11.5px}
+
+  /* ---- mini seznam kroků workflow v detailu ---- */
+  .dp-sec2{border-top:1px solid var(--pa-border-light);margin-top:14px;padding-top:10px}
+  .dp-sec2-t{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--pa-label);margin-bottom:6px}
+  .steplist{display:flex;flex-direction:column;gap:2px}
+  .step-row{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12px}
+  .step-dot{width:18px;height:18px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:#fff;background:#c3c9d1}
+  .step-row.done .step-dot{background:#2e7d32}
+  .step-row.cur .step-dot{background:var(--pa-blue);box-shadow:0 0 0 3px rgba(68,113,170,.18)}
+  .step-row.err .step-dot{background:var(--warn)}
+  .step-row.paused .step-dot{background:#9a9a9a}
+  .step-row.pending .step-dot{background:#dfe3e8;color:#8a8f96}
+  .step-name{flex:1;min-width:0}
+  .step-row.cur .step-name{font-weight:bold}
+  .step-row.pending .step-name{color:var(--pa-label)}
+  .step-opt{margin-left:6px;font-size:9.5px;color:var(--pa-label);background:#eceded;border-radius:8px;padding:0 6px}
+  .step-state{font-size:10.5px;color:var(--pa-label);flex:0 0 auto}
+  .step-row.cur .step-state{color:var(--pa-blue-dark)}
+  .step-row.err .step-state{color:var(--warn)}
+
+  /* ---- rozbalený detail vpravo (jako u seznam-prace) ---- */
+  .cols{grid-template-columns:1fr}
+  .cols.withdetail{grid-template-columns:1fr 2fr}
+  .cols:not(.withdetail) .detailpane{display:none}
+  .cols>div{min-width:0}
+  .detailpane{border-left:1px solid var(--pa-border-light);background:#fbfbfc}
+  .dp-head{display:flex;align-items:center;background:var(--pa-toolbar);border-bottom:1px solid var(--pa-border);padding:8px 12px;font-size:13px}
+  .dp-x{margin-left:auto;border:0;background:none;font-size:15px;cursor:pointer;color:var(--pa-label)}
+  .dp-body{padding:14px}
+
+  /* ---- modal přidání položek ---- */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal.open{display:flex}
+  .modal .box{background:#fff;border:1px solid var(--pa-border);box-shadow:0 6px 24px rgba(0,0,0,.18);padding:20px 22px;width:640px;max-width:92vw;max-height:88vh;overflow:auto;border-radius:3px}
+  .modal h3{margin:0 0 4px;font-size:16px}
+  .modal input,.modal select,.modal textarea{width:100%;border:1px solid var(--pa-border);padding:7px 9px;font-size:12.5px;font-family:inherit;margin:5px 0 4px;box-sizing:border-box}
+  .modal textarea{resize:vertical;line-height:1.5}
+  .modal .req{color:var(--warn)}
+  .modal .csvrow{display:flex;align-items:center;gap:10px;margin-top:4px}
+  .modal .csvrow input[type=file]{display:none}
+  .modal .csvrow label.btn{display:inline-flex;align-items:center;margin:0}
+  .modal .foot{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:16px}
+  .modal .foot .addcount{margin-right:auto;color:var(--pa-label);font-size:12px}
+  .btn.lg{padding:9px 18px;font-size:13px}

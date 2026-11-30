@@ -74,12 +74,19 @@ table.grid tbody tr.sel{background:var(--pa-row-sel)}
 .strong{font-weight:600}
 
 /* ---- odznaky ---- */
+/* WAITING, READY, STARTED, FINISHED, CANCELED */
 .badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;line-height:16px;white-space:nowrap}
 .b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-FINISHED{background:var(--ok-bg);color:var(--ok)}
 .b-info{background:var(--info-bg);color:var(--info)}
+.b-STARTED{background:var(--info-bg);color:var(--info)}
 .b-wait{background:var(--amber-bg);color:var(--amber)}
+.b-WAITING{background:var(--amber-bg);color:var(--amber)}
 .b-err{background:var(--warn-bg);color:var(--warn)}
+.b-CANCELED{background:var(--warn-bg);color:var(--warn)}
 .b-gray{background:var(--gray-bg);color:var(--gray)}
+.b-READY{background:var(--gray-bg);color:var(--gray)}
+
 /* priorita */
 .prio{display:inline-flex;align-items:center;gap:5px;font-size:12px}
 .prio .ic{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:bold}

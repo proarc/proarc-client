@@ -99,6 +99,7 @@ export class Workflow2Component {
   }
 
   jobClick(e: {item: WorkFlow, event?: MouseEvent, idx?: number}) {
+    this.router.navigate([e.item.id], {relativeTo: this.route})
     // if (e.event && (e.event.metaKey || e.event.ctrlKey)) {
     //   e.item.selected = !e.item.selected;
     //   this.startShiftClickIdx = e.idx;
