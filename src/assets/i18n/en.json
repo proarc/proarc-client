@@ -4012,5 +4012,26 @@
   "validityOptions": {
     "": "Valid",
     "yes": "Invalid"
+  },
+  "colorsConfig": {
+    "title": "Colors configuration",
+    "legend": "Conditions",
+    "field": "Field",
+    "color": "Text color",
+    "bgcolor": "Background color",
+    "operator": {
+      "title": "Condotion",
+      "exists": "Exists",
+      "equals": "Value is equals",
+      "contains": "Value contains",
+      "greater": "Value is greater than",
+      "smaller": "Value is smaller than"
+    },
+    "scope": {
+      "title": "Scope",
+      "row": "row",
+      "cell": "cell"
+    },
+    "value": "Value"
   }
 }

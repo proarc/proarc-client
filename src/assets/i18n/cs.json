@@ -4049,22 +4049,22 @@
   },
   "colorsConfig": {
     "title": "Konfigurace barev",
-    "legend": "Konfigurace barev",
+    "legend": "Seznam podmínek",
     "field": "Pole pro aplikace",
     "color": "Barva textu",
     "bgcolor": "Barva pozadí",
     "operator": {
-      "title": "Podminka",
+      "title": "Podmínka",
       "exists": "Ma hodnotu",
-      "equals": "Hodnota je presne",
+      "equals": "Hodnota je přesně",
       "contains": "Hodnota obsahuje",
-      "greater": "Hodnota je vetsi nez",
-      "smaller": "Hodnota je mensi nez"
+      "greater": "Hodnota je větší než",
+      "smaller": "Hodnota je menší než"
     },
     "scope": {
       "title": "Oblast",
-      "row": "Cely radek",
-      "cell": "Bunka"
+      "row": "celý řádek",
+      "cell": "buňka"
     },
     "value": "Hodnota"
   }
