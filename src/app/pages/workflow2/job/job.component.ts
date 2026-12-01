@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
 import { LayoutService } from '../../../services/layout-service';
@@ -12,10 +12,11 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { FormsModule } from '@angular/forms';
 import { WfConfiguration } from '../wf-configuration';
 import { DatePipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-job',
-  imports: [FormsModule, MatProgressBarModule, DatePipe],
+  imports: [FormsModule, RouterModule, TranslateModule, MatIconModule, MatProgressBarModule, DatePipe],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })

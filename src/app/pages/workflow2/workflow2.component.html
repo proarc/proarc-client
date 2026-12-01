@@ -1,10 +1,29 @@
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
+<mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
 }
-<div class="cols">
-  <app-user-table-colored [withFilters]="true" (sortBy)="sortJobsTable($event)" 
-    (selectItem)="jobClick($event)" (onFilter)="filter($event)"
-    (openItem)="openJob($event)"
-    [colsSettingsName]="'columnsWorkFlow'" [items]="jobs" [lists]="wfconfig.lists"></app-user-table-colored>
 
-</div>
+<div class="app-fxLayout app-column app-fill app-editor-wrapper" [class.app-loading]="loading()">
+  <div class="app-fxLayout app-row app-center-v app-gap-4 app-breadcrumbsbar">
+    <div class="app-fxLayout app-row app-center-v app-inner">
+      <a routerLink="/"><mat-icon>home</mat-icon></a>
+      <span class="app-separator">/</span>
+      <a routerLink="/workflow2">{{ 'navbar.workflow' | translate }}</a>
+    </div>
+  </div>
+  <div class="app-fxFlex app-oh app-oa-y">
+    
+    <app-user-table-colored [withFilters]="true" (sortBy)="sortJobsTable($event)" (selectItem)="jobClick($event)"
+      (onFilter)="filter($event)" (openItem)="openJob($event)" [colsSettingsName]="'columnsWorkFlow'" [items]="jobs"
+      [lists]="wfconfig.lists"></app-user-table-colored>
+<!-- @if(selectedJob) {
+  
+    <app-user-tree-table #treeTable [type]="'TreeWorkFlow'"
+        [container]="'workflow'"
+        [initData]="{treePath: [selectedJob.id + ''], rootTreeItem:selectedJob}"
+        [inSearch]="false" [sortable]="true"
+        [lists]="wfconfig.lists"
+        (onSelectTreeItem)="selectSubJob($event)" 
+        (onTreeItemsChanged)="visibleSubJobs = $event"></app-user-tree-table>
+} -->
+
+  </div>

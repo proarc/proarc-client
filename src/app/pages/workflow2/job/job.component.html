@@ -1,8 +1,21 @@
 @if (loading()) {
 <mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
 }
+
+<div class="app-fxLayout app-column app-fill app-editor-wrapper" [class.app-loading]="loading()">
+  <div class="app-fxLayout app-row app-center-v app-gap-4 app-breadcrumbsbar">
+    <div class="app-fxLayout app-row app-center-v app-inner">
+      <a routerLink="/"><mat-icon>home</mat-icon></a>
+      <span class="app-separator">/</span>
+      <a routerLink="/workflow2">{{ 'navbar.workflow' | translate }}</a>
+      <span class="app-separator">/</span>
+      {{ 'workflow.job_detail' | translate }}
+    </div>
+  </div>
+
+
 <div class="pagehead">
-    <h1>Detail záměru – Výběr k digitalizaci</h1>
+    <h1>{{ 'workflow.job_detail' | translate }}</h1>
     <div class="actions">
         <button class="btn warn" id="btnFlag">⚠ Nahlásit k revizi</button>
         <button class="btn warn" id="btnDiscard">🚫 Vyřadit</button>
@@ -158,3 +171,4 @@
 </div>
 
 }
+</div>

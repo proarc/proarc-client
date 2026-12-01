@@ -27,6 +27,7 @@ import { ColumnsSettingsDialogComponent } from '../../dialogs/columns-settings-d
 import { TableItem } from '../../model/table-item.model';
 import { RouterModule } from '@angular/router';
 import { ColorsSettingsDialogComponent } from '../../dialogs/colors-settings-dialog/colors-settings-dialog.component';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 
 @Component({
   selector: 'app-user-table-colored',
@@ -36,7 +37,16 @@ import { ColorsSettingsDialogComponent } from '../../dialogs/colors-settings-dia
     CdkDropList, CdkDrag, MatMenuModule, MatPaginatorModule,
     MatTableModule, MatSortModule, ResizecolDirective],
   templateUrl: './user-table-colored.component.html',
-  styleUrl: './user-table-colored.component.scss'
+  styleUrl: './user-table-colored.component.scss',
+  // -- table to expand --
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({ height: '0px', minHeight: '0' })),
+      state('expanded', style({ height: '*' })),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
+  // -- table to expand --
 })
 export class UserTableColoredComponent {
 
@@ -88,6 +98,7 @@ export class UserTableColoredComponent {
 
   progressMap = input<{[key: string]: string}>({});
 
+  expandedElement: any[];
 
   constructor(
     private translator: TranslateService,
@@ -340,7 +351,8 @@ export class UserTableColoredComponent {
   rowColor(item: any): {color: string, bgcolor: string} {
     
     let ret = {color: '', bgcolor: ''};
-    this.displayedColumns.forEach(c => {
+    const cols: string[] = this.settings[this.colsSettingsName()].map((c:any) => c.field);
+    cols.forEach(c => {
       const fc = this.cellColor('row', item, c);
       if (fc.color !== '' || fc.bgcolor !== '') {
         ret = fc;
@@ -351,9 +363,6 @@ export class UserTableColoredComponent {
   }
 
   cellColor(scope: string, item: any, field: string): {color: string, bgcolor: string} {
-    // if (this.colorsConfig[field]) {
-    //   return this.colorsConfig[field].color
-    // }
     let ret = {color: '', bgcolor: ''};
     this.settings.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
       switch(cc.operator) {

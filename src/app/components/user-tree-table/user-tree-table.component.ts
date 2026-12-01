@@ -635,4 +635,58 @@ export class UserTreeTableComponent {
     this.sortBy.emit(sortState);
   }
 
+  
+
+  rowColor(item: any): {color: string, bgcolor: string} {
+    
+    let ret = {color: '', bgcolor: ''};
+
+    const cols: string[] =  (this.type() === 'TreeWorkFlow') ?
+      this.settings.columnsWorkFlow.map(c => c.field)
+      :
+      this.settings.columnsSearchTree.map(c => c.field);
+
+    cols.forEach(c => {
+      const fc = this.cellColor('row', item, c);
+      if (fc.color !== '' || fc.bgcolor !== '') {
+        ret = fc;
+      }
+    })
+    
+    return ret
+  }
+
+  cellColor(scope: string, item: any, field: string): {color: string, bgcolor: string} {
+    let ret = {color: '', bgcolor: ''};
+    this.settings.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
+      switch(cc.operator) {
+        case 'exists': 
+          ret = {color: cc.color, bgcolor: cc.bgcolor};
+          break;
+        case 'equals': 
+          if (item[field]+'' === cc.value) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        case 'contains': 
+          if (item[field]?.includes(cc.value)) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        case 'greater': 
+          if (parseInt(item[field]) > parseInt(cc.value)) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        case 'smaller': 
+          if (parseInt(item[field]) < parseInt(cc.value)) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        default:
+      }
+    })
+    return ret
+  }
+
 }
