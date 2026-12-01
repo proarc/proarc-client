@@ -4032,6 +4032,8 @@
       "row": "row",
       "cell": "cell"
     },
-    "value": "Value"
+    "value": "Value",
+    "add": "Add",
+    "remove": "Remove"
   }
 }

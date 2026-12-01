@@ -100,39 +100,6 @@ export class Workflow2Component {
 
   jobClick(e: {item: WorkFlow, event?: MouseEvent, idx?: number}) {
     this.router.navigate([e.item.id], {relativeTo: this.route})
-    // if (e.event && (e.event.metaKey || e.event.ctrlKey)) {
-    //   e.item.selected = !e.item.selected;
-    //   this.startShiftClickIdx = e.idx;
-    // } else if (e.event && e.event.shiftKey) {
-    //   if (this.startShiftClickIdx > -1) {
-    //     const oldFrom = Math.min(this.startShiftClickIdx, this.lastClickIdx);
-    //     const oldTo = Math.max(this.startShiftClickIdx, this.lastClickIdx);
-    //     for (let i = oldFrom; i <= oldTo; i++) {
-    //       this.jobs[i].selected = false;
-    //     }
-    //     const from = Math.min(this.startShiftClickIdx, e.idx);
-    //     const to = Math.max(this.startShiftClickIdx, e.idx);
-    //     for (let i = from; i <= to; i++) {
-    //       this.jobs[i].selected = true;
-    //     }
-    //   } else {
-    //     // nic neni.
-    //     this.jobs.forEach(i => i.selected = false);
-    //     e.item.selected = true;
-    //     this.startShiftClickIdx = e.idx;
-    //   }
-    // } else {
-    //   this.jobs.forEach(i => i.selected = false);
-    //   e.item.selected = true;
-    //   this.startShiftClickIdx = e.idx;
-    // }
-
-    // this.lastClickIdx = e.idx;
-    // this.totalSelected = this.jobs.filter(i => i.selected).length;
-
-    // if (this.totalSelected > 0) {
-    //   this.selectJob(e.item);
-    // }
   }
 
   filter(e : {field: string, value: string}) {

@@ -4054,6 +4054,8 @@
       "row": "celý řádek",
       "cell": "buňka"
     },
-    "value": "Hodnota"
+    "value": "Hodnota",
+    "add": "Přidat",
+    "remove": "Odstranit"
   }
 }

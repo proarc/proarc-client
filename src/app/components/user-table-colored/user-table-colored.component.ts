@@ -175,9 +175,9 @@ export class UserTableColoredComponent {
 
   setColors() {
     const dialogRef = this.dialog.open(ColorsSettingsDialogComponent, {
-      id: 'ColumnsSettingsDialogComponent',
+      id: 'ColorsSettingsDialogComponent',
       //width: '900px',
-      panelClass: ['app-dialog-columns-settings', 'app-form-view-' + this.settings.appearance]
+      panelClass: ['app-form-view-' + this.settings.appearance]
     });
     dialogRef.afterClosed().subscribe(result => {
       if (result) {

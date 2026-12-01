@@ -1,4 +1,4 @@
-import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,7 +21,7 @@ import { Utils } from '../../utils/utils';
 @Component({
   selector: 'app-colors-settings-dialog',
   imports: [TranslateModule, FormsModule, MatInputModule, MatFormFieldModule,
-    MatDialogModule, CdkDropList, CdkDrag, 
+    MatDialogModule, CdkDropList, CdkDrag, CdkDragHandle,
     MatSelectModule, MatIconModule, MatButtonModule, 
     MatTooltipModule, MatCardModule],
   templateUrl: './colors-settings-dialog.component.html',
@@ -52,6 +52,10 @@ export class ColorsSettingsDialogComponent {
 
   canAdd() {
     return this.newColorConfig.field && this.newColorConfig.operator && this.newColorConfig.scope && (this.newColorConfig.color || this.newColorConfig.bgcolor)
+  }
+
+  remove(idx: number) {
+    this.colorsConfig.splice(idx, 1);
   }
 
   add() {

@@ -1,10 +1,11 @@
-<h1 mat-dialog-title>{{ 'colorsConfig.title' | translate }}</h1>
-<div mat-dialog-content class="app-scrollbar-fix">
+<h1 mat-dialog-title cdkDrag cdkDragRootElement=".cdk-overlay-pane" cdkDragHandle>{{ 'colorsConfig.title' | translate }}</h1>
+<div mat-dialog-content class="app-scrollbar-fix app-select">
   <fieldset class="app-p-4 app-mb-3" cdkDropList (cdkDropListDropped)="drop($event)">
     <legend>{{ 'colorsConfig.legend' | translate }}</legend>
     @for(cc of colorsConfig; track $index;) {
-    <mat-card cdkDropListOrientation="vertical" cdkDrag  class="app-fxLayout app-row app-baseline">
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
+    <mat-card cdkDropListOrientation="vertical" cdkDrag  class="app-fxLayout app-row app-center-v app-mb-5 app-p-1">
+      <div cdkDragHandle  ><mat-icon>drag_indicator</mat-icon></div>
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance">
         <mat-label>{{ 'colorsConfig.field' | translate }}</mat-label>
         <mat-select [placeholder]="'colorsConfig.field' | translate"  [(ngModel)]="cc.field" >
           @for(f of fields; track $index;) {
@@ -13,17 +14,25 @@
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance" style="width: 140px;">
+        <mat-label>{{ 'colorsConfig.scope.title' | translate }}</mat-label>
+        <mat-select [placeholder]="'colorsConfig.scope.title' | translate" [(ngModel)]="cc.scope" >
+          <mat-option value="row">{{ 'colorsConfig.scope.row'| translate }}</mat-option>
+        <mat-option value="cell">{{ 'colorsConfig.scope.cell' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance" style="width: 100px;">
         <mat-label>{{ 'colorsConfig.color' | translate }}</mat-label>
-        <input matInput [placeholder]="'colorsConfig.color' | translate" [id]="'color'+$index" [(ngModel)]="cc.color">
+        <input matInput type="color" [placeholder]="'colorsConfig.color' | translate" [id]="'color'+$index" [title]="cc.color" [(ngModel)]="cc.color">
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance" style="width: 100px;">
         <mat-label>{{ 'colorsConfig.bgcolor' | translate }}</mat-label>
-        <input matInput [placeholder]="'colorsConfig.bgcolor' | translate" [id]="'bgcolor'+$index" [(ngModel)]="cc.bgcolor">
+        <input matInput type="color" [placeholder]="'colorsConfig.bgcolor' | translate" [id]="'bgcolor'+$index" [title]="cc.bgcolor" [(ngModel)]="cc.bgcolor">
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance">
         <mat-label>{{ 'colorsConfig.operator.title' | translate }}</mat-label>
         <mat-select [placeholder]="'colorsConfig.operator.title' | translate"  [(ngModel)]="cc.operator" >
           @for(op of operators; track $index;) {
@@ -33,68 +42,61 @@
       </mat-form-field>
 
       <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'colorsConfig.scope.title' | translate }}</mat-label>
-        <mat-select [placeholder]="'colorsConfig.scope.title' | translate" [(ngModel)]="cc.scope" >
-          <mat-option value="row">{{ 'colorsConfig.scope.row'| translate }}</mat-option>
-        <mat-option value="cell">{{ 'colorsConfig.scope.cell' | translate }}</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
         <mat-label>{{ 'colorsConfig.value' | translate }}</mat-label>
         <input matInput [placeholder]="'colorsConfig.value' | translate" [id]="'colorsConfig.value'+$index" [(ngModel)]="cc.value">
       </mat-form-field>
+      <button mat-icon-button (click)="remove($index)" [title]="'colorsConfig.remove' | translate" ><mat-icon>cancel</mat-icon></button>
     </mat-card>
     }
+  
+  
+  </fieldset>
 
-    <mat-card cdkDropListOrientation="vertical" cdkDrag  class="app-fxLayout app-row app-baseline">
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'field' | translate }}</mat-label>
-        <mat-select [placeholder]="'field' | translate"  [(ngModel)]="newColorConfig.field" >
+    <mat-card cdkDropListOrientation="vertical" cdkDrag  class="app-fxLayout app-row app-mt-4 app-center-v app-p-1">
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance">
+        <mat-label>{{ 'colorsConfig.field' | translate }}</mat-label>
+        <mat-select [placeholder]="'colorsConfig.field' | translate"  [(ngModel)]="newColorConfig.field" >
           @for(f of fields; track $index;) {
             <mat-option [value]="f">{{ 'search.' + f | translate }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'color' | translate }}</mat-label>
-        <input matInput [placeholder]="'color' | translate" [id]="'color'" [(ngModel)]="newColorConfig.color">
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance" style="width: 140px;">
+        <mat-label>{{ 'colorsConfig.scope.title' | translate }}</mat-label>
+        
+        <mat-select [placeholder]="'colorsConfig.scope.title' | translate" [(ngModel)]="newColorConfig.scope" >
+          <mat-option value="row">{{ 'colorsConfig.scope.row'| translate }}</mat-option>
+        <mat-option value="cell">{{ 'colorsConfig.scope.cell' | translate }}</mat-option>
+        </mat-select>
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'bgcolor' | translate }}</mat-label>
-        <input matInput [placeholder]="'bgcolor' | translate" [id]="'bgcolor'" [(ngModel)]="newColorConfig.bgcolor">
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance" style="width: 100px;">
+        <mat-label>{{ 'colorsConfig.color' | translate }}</mat-label>
+        <input type="color" matNativeControl [placeholder]="'colorsConfig.color' | translate" [id]="'color'" [title]="newColorConfig.color" [(ngModel)]="newColorConfig.color">
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'operator' | translate }}</mat-label>
-        <mat-select [placeholder]="'operator' | translate"  [(ngModel)]="newColorConfig.operator" >
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance" style="width: 100px;">
+        <mat-label>{{ 'colorsConfig.bgcolor' | translate }}</mat-label>
+        <input type="color" matInput [placeholder]="'colorsConfig.bgcolor' | translate" [id]="'bgcolor'" [title]="newColorConfig.bgcolor" [(ngModel)]="newColorConfig.bgcolor">
+      </mat-form-field>
+
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance">
+        <mat-label>{{ 'colorsConfig.operator.title' | translate }}</mat-label>
+        <mat-select [placeholder]="'colorsConfig.operator.title' | translate"  [(ngModel)]="newColorConfig.operator" >
           @for(op of operators; track $index;) {
-            <mat-option [value]="op">{{ 'operator.' + op | translate }}</mat-option>
+            <mat-option [value]="op">{{ 'colorsConfig.operator.' + op | translate }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'scope' | translate }}</mat-label>
-        
-        <mat-select [placeholder]="'scope' | translate" [(ngModel)]="newColorConfig.scope" >
-          <mat-option value="row">{{ 'scope.row'| translate }}</mat-option>
-        <mat-option value="cell">{{ 'scope.cell' | translate }}</mat-option>
-        </mat-select>
+      <mat-form-field class="app-mr-3" [appearance]="settings.appearance">
+        <mat-label>{{ 'colorsConfig.value' | translate }}</mat-label>
+        <input matInput [placeholder]="'colorsConfig.value' | translate" [id]="'value'" [(ngModel)]="newColorConfig.value">
       </mat-form-field>
 
-      <mat-form-field class="app-fxFlex" [appearance]="settings.appearance">
-        <mat-label>{{ 'value' | translate }}</mat-label>
-        <input matInput [placeholder]="'value' | translate" [id]="'value'" [(ngModel)]="newColorConfig.value">
-      </mat-form-field>
-
-      <button matButton="filled" [disabled]="!canAdd()" (click)="add()" >{{ 'button.add' | translate }}</button>
+      <button matButton="filled" [disabled]="!canAdd()" (click)="add()" >{{ 'colorsConfig.add' | translate }}</button>
     </mat-card>
-  
-  
-  </fieldset>
   
 </div>
 <div mat-dialog-actions cdkFocusRegionstart>
