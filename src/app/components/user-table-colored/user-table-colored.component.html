@@ -1,7 +1,8 @@
 <table mat-table #table  [dataSource]="items()" matSort multiTemplateDataRows 
   class="app-dragable-table app-striped app-expanded app-hover app-resize" [matSortActive]="sortField"
   [matSortDirection]="sortAsc ? 'asc' : 'desc'" (matSortChange)="sortTable($event)" cdkDropList
-  (cdkDropListDropped)="drop($event)" cdkDropListData="items()">
+  (cdkDropListDropped)="drop($event)" cdkDropListData="items()"
+  [class.app-child-table]="!withHeader()">
 @if (withFilters()) {
     @for(c of selectedColumns; track $index;) {
     <ng-container [matColumnDef]="c.field + '-filter'">
@@ -73,10 +74,18 @@
       }
     </th>
     <td mat-cell *matCellDef="let element" [style.color]="cellColor('cell',element, c.field).color" [style.backgroundColor]="cellColor('cell',element, c.field).bgcolor">
-      
-        @if (first && element.expandable) {
-          <div style="float: left;"><mat-icon (click)="expandedElement = expandedElement === element ? null : element;$event.stopPropagation()">expand_more</mat-icon></div>
+        <div style="float: left;width:20px;">
+        @if (first && element.expandable && (!element.childrenLoaded || element.anyChild)) {
+          @if(element.loadingChildren) {
+            <mat-icon class="spin" >sync</mat-icon>
+          } @else {
+            <mat-icon (click)="expandItem(element);$event.stopPropagation()">{{element.expanded ? "expand_more" : "chevron_right"}}</mat-icon>
+          }
+          
+        } @else {
+          &#160;
         }
+        </div>
         @switch (c.type) {
           @case ('date') {
           {{ element[c.field] | date : 'dd.MM.yyyy'}}
@@ -145,7 +154,11 @@
 <ng-container matColumnDef="expandedDetail">
   <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="app-p-0">
     <div class="app-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
-      AA
+      @if(children()?.length > 0) {
+        <app-user-table-colored [withHeader]="false" [withFilters]="false" (selectItem)="selectItem.emit($event)"
+          (onFilter)="onFilter.emit($event)" (openItem)="openItem.emit($event)" [colsSettingsName]="'columnsWorkFlow'" [items]="children()"
+          [lists]="lists()"></app-user-table-colored>
+      }
     </div>
   </td>
 </ng-container>
@@ -154,7 +167,12 @@
   <tr mat-header-row *matHeaderRowDef="filterColumns; sticky: true"></tr>
 }
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+@if (withHeader()) {
+  <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+}
+
+
+        
         <tr mat-row *matRowDef="let row; columns: displayedColumns; let idx=index" #matrow [id]="'tr_'+row.pid"
           (click)="onSelectItem(row, $event, idx)" (dblclick)="onOpenItem(row, $event)" class="app-cursor-pointer"
           [class.app-selected]="row.selected" [class.app-invalid]="row.invalid"

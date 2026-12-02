@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, ElementRef, input, output, QueryList, ViewChild, ViewChildren, ViewContainerRef } from '@angular/core';
+import { Component, effect, ElementRef, input, output, QueryList, signal, ViewChild, ViewChildren, ViewContainerRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -28,6 +28,8 @@ import { TableItem } from '../../model/table-item.model';
 import { RouterModule } from '@angular/router';
 import { ColorsSettingsDialogComponent } from '../../dialogs/colors-settings-dialog/colors-settings-dialog.component';
 import { trigger, state, style, transition, animate } from '@angular/animations';
+import { TreeWorkFlow } from '../../model/workflow.model';
+import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-user-table-colored',
@@ -55,6 +57,7 @@ export class UserTableColoredComponent {
 
   colsSettingsName = input<string>();
   withFilters = input<boolean>();
+  withHeader = input<boolean>(true);
   actions = input<any[]>([]);
   items = input<any[]>();
   dateTimeZone = input<string | undefined>('+0000');
@@ -99,8 +102,10 @@ export class UserTableColoredComponent {
   progressMap = input<{[key: string]: string}>({});
 
   expandedElement: any[];
+  children = signal<any[]>([]);
 
   constructor(
+    private api: ApiService,
     private translator: TranslateService,
     private dialog: MatDialog,
     public settings: UserSettings,
@@ -352,12 +357,19 @@ export class UserTableColoredComponent {
     
     let ret = {color: '', bgcolor: ''};
     const cols: string[] = this.settings[this.colsSettingsName()].map((c:any) => c.field);
-    cols.forEach(c => {
-      const fc = this.cellColor('row', item, c);
-      if (fc.color !== '' || fc.bgcolor !== '') {
-        ret = fc;
-      }
-    })
+
+    this.settings.colorsConfig.filter(cc => cc.scope === 'row').forEach(cc => {
+      cols.forEach(c => {
+        //const fc = this.cellColor('row', item, c);
+        const fc = this.getColor(item, c, cc);
+        if (fc.color !== '') {
+          ret.color = fc.color;
+        }
+        if (fc.bgcolor !== '') {
+          ret.bgcolor = fc.bgcolor;
+        }
+      })
+    });
     
     return ret
   }
@@ -365,6 +377,13 @@ export class UserTableColoredComponent {
   cellColor(scope: string, item: any, field: string): {color: string, bgcolor: string} {
     let ret = {color: '', bgcolor: ''};
     this.settings.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
+      ret = this.getColor(item, field, cc);
+    })
+    return ret
+  }
+
+  getColor(item: any, field: string, cc: { field: string, color: string, bgcolor: string, operator: string, scope: string, value: string }) {
+    let ret = {color: '', bgcolor: ''};
       switch(cc.operator) {
         case 'exists': 
           ret = {color: cc.color, bgcolor: cc.bgcolor};
@@ -391,9 +410,49 @@ export class UserTableColoredComponent {
           break;
         default:
       }
-    })
     return ret
   }
+
+  expandItem(item: any) {
+    this.items().forEach((i: any) => {i.expanded = false})
+    item.expanded = !item.expanded;
+    this.expandedElement = this.expandedElement === item ? null : item;
+    
+    this.getWorkFlowItems(item);
+      
+  }
+
+  getWorkFlowItems(treeItem: TreeWorkFlow) {
+      let params = '?parentId=' + treeItem.id;
+      // params += '&_sortBy=' + (this.sortAsc ? '' : '-') + this.sortField;
+
+      this.children.set([]);
+      treeItem.loadingChildren = true;
+  
+      this.api.getWorkflow(params).subscribe((resp: any) => {
+        if (resp['response'].errors) {
+          this.ui.showErrorDialogFromObject(resp['response'].errors);
+          return;
+        }
+        
+        treeItem.childrenLoaded = true;
+        treeItem.loadingChildren = false;
+  
+        const children = resp.response.data;
+        treeItem.anyChild = children.length > 0;
+        const treeChildren: TreeWorkFlow[] = children.map((c: any) => {
+          const ti: TreeWorkFlow = <TreeWorkFlow>c;
+          ti.level = treeItem.level + 1;
+          ti.expandable = true;
+          ti.parentId = treeItem.id;
+          ti.path = treeItem.path ? (treeItem.path + '/' + c.pid) : (treeItem.pid + '/' + c.pid);
+          return ti;
+        });
+  
+        this.children.set([...children]);
+       
+      });
+    }
 
 
   // batchProgress(batch_id: string): string {

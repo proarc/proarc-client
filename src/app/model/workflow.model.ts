@@ -91,6 +91,8 @@ export interface TreeWorkFlow extends WorkFlow {
   expandable: boolean;
   expanded: boolean;
   childrenLoaded: boolean;
+  loadingChildren: boolean;
+  anyChild: boolean;
   hidden: boolean;
 }
 
