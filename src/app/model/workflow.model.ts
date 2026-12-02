@@ -58,6 +58,8 @@ export class WorkFlow {
   expanded: boolean;
   childrenLoaded: boolean;
   hasChildren: boolean;
+  loadingChildren: boolean;
+  anyChild: boolean;
   hidden: boolean;
 }
 
@@ -80,6 +82,8 @@ export interface Task {
   barcode: string;
   state: string;
   timestamp: number;
+
+  parameters?: any;
 
   selected: boolean;
 }

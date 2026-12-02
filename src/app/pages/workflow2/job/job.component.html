@@ -14,11 +14,11 @@
   </div>
 
 
-<div class="pagehead">
+<div class="app-wf-pagehead">
     <h1>{{ 'workflow.job_detail' | translate }}</h1>
-    <div class="actions">
-        <button class="btn warn" id="btnFlag">⚠ Nahlásit k revizi</button>
-        <button class="btn warn" id="btnDiscard">🚫 Vyřadit</button>
+    <div class="app-wf-actions">
+        <button class="app-wf-btn warn" id="btnFlag">⚠ Nahlásit k revizi</button>
+        <button class="app-wf-btn warn" id="btnDiscard">🚫 Vyřadit</button>
     </div>
 </div>
 @if(job) {
@@ -36,7 +36,7 @@
         </div>
         <div>
             <div class="k">Stav položky</div>
-            <div class="v"><span class="badge b-info" id="stavPolozky">{{ job.state }}</span><span
+            <div class="v"><span class="app-wf-badge app-wf-b-info" id="stavPolozky">{{ job.state }}</span><span
                     id="revizeBadge"></span>
             </div>
         </div>
@@ -74,9 +74,9 @@
     </div>
 </div>
 
-<div class="panel">
-    <div class="ph">Bibliografické údaje</div>
-    <div class="pb">
+<div class="app-wf-panel">
+    <div class="app-wf-ph">Bibliografické údaje</div>
+    <div class="app-wf-pb">
         <div class="bib-grid">
             <span class="k">Název</span><span>{{ physicalDocument?.label }}</span>
             <span class="k">Rok vydání</span><span>{{ physicalDocument?.year }}</span>
@@ -103,11 +103,11 @@
                     task.closed ? '✓' : task.order}}</span></div>
             <div>
                 <div class="tl-name">{{ task.profileLabel }}</div>
-                <div class="subtle">Automatický · Systém</div>
+                <div class="app-wf-subtle">Automatický · Systém</div>
             </div>
             <div class="tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}<br>Dokončeno {{ task.closed ?
                 (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</div>
-            <div><span class="badge" [class]="'b-'+task.state">{{ task.state }}</span></div>
+            <div><span [class]="'app-wf-badge app-wf-b-' + task.state">{{ task.state }}</span></div>
         </div>
         }
         <!-- <div class="tl-step">
@@ -138,22 +138,22 @@
 
     </div>
 
-    @if(selectedtask) {
+    @if(selectedTask) {
     <div class="detailpanel" id="panel">
-        <h3>Detail kroku – {{selectedtask?.order}}. {{ selectedtask?.profileLabel }}</h3>
+        <h3>Detail kroku – {{selectedTask?.order}}. {{ selectedTask?.profileLabel }}</h3>
         <div class="dp-done">✓ Dokončil: <b>—</b> · 20.04. 09:02</div>
         <div class="dp-kv">
             <span class="k">Typ kroku</span><span>Automatický</span>
             <span class="k">Přiřazeno</span><span>—</span>
             <span class="k">Skupina</span><span>Systém</span>
-            <span class="k">Stav</span><span><span class="badge b-ok"> {{ selectedtask?.state }}</span></span>
+            <span class="k">Stav</span><span><span class="app-wf-badge app-wf-b-ok"> {{ selectedTask?.state }}</span></span>
 
             <span class="k">Zahájeno</span><span>20.04. 09:02</span>
 
         </div>
         <div class="dp-sec">
             <div class="t">Popis kroku</div>
-            <div>{{ selectedtask?.note }}</div>
+            <div>{{ selectedTask?.note }}</div>
         </div>
         <div class="dp-sec">
             <div class="t">Výstupy kroku</div>
@@ -162,9 +162,45 @@
             </ul>
         </div>
 
+        <div class="dp-sec"><div class="t">Úkony</div>
+            <label class="dp-check"><input type="checkbox" id="chkRozvazani"> Rozvázání</label>
+            <label class="dp-check"><input type="checkbox" id="chkRozrezani"> Rozřezání</label>
+        </div>
+
+        <div class="dp-sec"><div class="t">Parametry</div>
+        @for(param of selectedTask.parameters; track $index;) {
+        @switch (param.displayType) {
+            @case ('TEXT') {
+            <mat-form-field  class="app-field-col">
+                <mat-label>{{ param.profileLabel }}</mat-label>
+                <input matInput [(ngModel)]="param.value" [id]="'param_' + getParameterName(param)" [type]="param.valueType.toLowerCase()" [required]="param.required">
+            </mat-form-field>
+            }
+            @case ('CHECKBOX') {
+            <div class="app-mb-2">
+                <mat-checkbox color="primary" [(ngModel)]="param.value">{{ param.profileHint}}</mat-checkbox>
+            </div>
+            }
+            @case ('COMBOBOX') {
+            <mat-form-field  class="app-field-col">
+                <mat-label>{{ param.profileLabel }}</mat-label>
+                <mat-select [(ngModel)]="param.value">
+                @for(o of getValueMap(param.valueMapId); track $index;) {
+                    <mat-option [value]="getValueMapOptionValue(param, o)">{{ getValueMapOptionDisplay(param, o) }}</mat-option>
+                }
+                </mat-select>
+            </mat-form-field>
+            }
+            @default {
+            <div>{{ param.displayType }}</div>
+            }
+        }
+        }   
+        </div>
+        
         <div class="dp-sec" style="display:flex;gap:8px;flex-wrap:wrap">
-
-
+            <button class="app-wf-btn app-wf-primary">✓ Dokončit krok</button>
+            <button class="app-wf-btn">⏭ Přeskočit krok</button>
         </div>
     </div>
     }

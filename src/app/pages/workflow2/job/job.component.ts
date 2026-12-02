@@ -13,10 +13,14 @@ import { FormsModule } from '@angular/forms';
 import { WfConfiguration } from '../wf-configuration';
 import { DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-job',
-  imports: [FormsModule, RouterModule, TranslateModule, MatIconModule, MatProgressBarModule, DatePipe],
+  imports: [FormsModule, RouterModule, TranslateModule, DatePipe, 
+    MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })
@@ -33,7 +37,7 @@ export class JobComponent {
 
   
   tasks: Task[];
-  selectedtask: Task;
+  selectedTask: Task;
 
 
   constructor(
@@ -108,7 +112,59 @@ export class JobComponent {
   selectTask(task: Task) {
     this.tasks.forEach(t => t.selected = false);
     task.selected = true;
-    this.selectedtask = task;
+    this.selectedTask = task;
+    this.getParameters();
+  }
+
+  getParameters() {
+    this.api.getWorkflowTaskParameters(this.selectedTask.id).subscribe((response: any) => {
+      if (response['response'].errors) {
+        this.ui.showErrorDialogFromObject(response['response'].errors);
+        return;
+      }
+      this.selectedTask.parameters = response.response.data;
+      // this.selectedtask.scanner = this.selectedtask.parameters.find((p: any) => p.valueMapId === 'wf.valuemap.scannerNow')?.value;
+      // this.selectedtask.dpi = this.selectedtask.parameters.find((p: any) => p.valueMapId === 'wf.valuemap.dpi')?.value;
+
+      // imageColor obcas vraci code a obcas value !!
+      // const ic = this.parameters.find((p: any) => p.valueMapId === 'wf.valuemap.imageColor');
+      // if (ic) {
+      //   const icv = this.imageColors.find(c => c.value === ic.value || c.code === ic.value);
+      //   if (icv) {
+      //     this.imageColor = icv.value;
+      //   }
+
+      // }
+
+    });
+  }
+
+  
+
+  getParameterName(parameter: any): string {
+    return parameter.paramRef || parameter.profileName || '';
+  }
+
+  getValueMapOptionValue(param: any, option: any): any {
+    const valueField = param.optionValueField;
+    return valueField && option[valueField] !== undefined ? option[valueField] : option.value;
+  }
+
+  getValueMapOptionDisplay(param: any, option: any): any {
+    const displayField = param.optionDisplayField;
+    return displayField && option[displayField] !== undefined ? option[displayField] : option.value;
+  }
+
+  getValueMap(field: string) {
+
+    // imageColor obcas vraci code a obcas value !!
+    // const ic = this.parameters.find((p: any) => p.valueMapId === 'wf.valuemap.imageColor');
+    // if (ic) {
+    //   this.imageColor = this.imageColors.find(c => c.value === ic.value || c.code === ic.value).code;
+    // }
+
+
+    return this.config.getValueMap(field);
   }
 
 }

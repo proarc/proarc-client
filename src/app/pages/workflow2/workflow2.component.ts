@@ -61,34 +61,6 @@ export class Workflow2Component {
     this.wfconfig.getWorkflowProfiles(() => { 
       this.getWorkflow() 
     });
-    // const profileNames = this.config.getValueMap('proarc.workflow.tasks');
-    // const rUsers = this.api.getUsers();
-    // const rProfiles = this.api.getWorkflowProfiles();
-    // const rDevices = this.api.getDevices();
-    // forkJoin([rUsers, rProfiles, rDevices]).subscribe(([users, profiles, devices]: [User[], any, Device[]]) => {
-    //   this.wfconfig.users = users;
-
-    //   if (profiles['response'].errors) {
-    //     this.ui.showErrorDialogFromObject(profiles['response'].errors);
-    //     return;
-    //   }
-    //   this.wfconfig.profiles = profiles.response.data;
-    //   this.wfconfig.devices = devices;
-    //   this.wfconfig.lists['model'] = this.config.models.map((p: string) => { return { code: p, value: this.translator.instant('model.' + p) } });
-    //   this.wfconfig.lists['taskUser'] = this.wfconfig.users.map(p => { return { code: p.userId + '', value: p.name } });
-    //   this.wfconfig.lists['state'] = this.wfconfig.states.map(p => { return { code: p.code, value: p.value } });
-    //   this.wfconfig.lists['ownerId'] = this.wfconfig.users.map(p => { return { code: p.userId + '', value: p.name } });
-    //   this.wfconfig.lists['priority'] = this.wfconfig.priorities.map(p => { return { code: p.code + '', value: p.value } });
-    //   this.wfconfig.lists['profileName'] = [...this.wfconfig.profiles.map(p => { return { code: p.name + '', value: p.title } })
-    //     , ...profileNames.map(p => { return { code: p.name + '', value: p.title } })
-    //   ];
-
-    //   //this.lists['profileName'] = profileNames.map(p => { return { code: p.name + '', value: p.title } });
-
-    //   this.wfconfig.lists['deviceId'] = this.wfconfig.devices.map(p => { return { code: p.id + '', value: p.label } });
-    //   this.wfconfig.lists['taskName'] = this.wfconfig.allTasks.map(p => { return { code: p.name + '', value: p.title } });
-    //   this.getWorkflow(false);
-    // });
   }
 
   sortJobsTable(e: Sort) {
@@ -101,8 +73,8 @@ export class Workflow2Component {
   }
 
   jobClick(e: { item: WorkFlow, event?: MouseEvent, idx?: number }) {
-    this.selectedJob = e.item;
-    //this.router.navigate([e.item.id], { relativeTo: this.route })
+    //this.selectedJob = e.item;
+    this.router.navigate([e.item.id], { relativeTo: this.route })
   }
 
   filter(e: { field: string, value: string }) {
@@ -138,13 +110,6 @@ export class Workflow2Component {
         j.level = 0;
         j.expandable = this.isExpandable(j);
       });
-      // if (id) {
-      //   const job = this.jobs.find(j => j.id === id);
-      //   this.selectedJob = null;
-      //   this.selectJob(job);
-      // } else {
-      //   this.selectJob(this.jobs[0]);
-      // }
       this.loading.set(false);
     });
   }

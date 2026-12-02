@@ -15,15 +15,6 @@
     <app-user-table-colored [withFilters]="true" (sortBy)="sortJobsTable($event)" (selectItem)="jobClick($event)"
       (onFilter)="filter($event)" (openItem)="openJob($event)" [colsSettingsName]="'columnsWorkFlow'" [items]="jobs"
       [lists]="wfconfig.lists"></app-user-table-colored>
-<!-- @if(selectedJob) {
-  
-    <app-user-tree-table #treeTable [type]="'TreeWorkFlow'"
-        [container]="'workflow'"
-        [initData]="{treePath: [selectedJob.id + ''], rootTreeItem:selectedJob}"
-        [inSearch]="false" [sortable]="true"
-        [lists]="wfconfig.lists"
-        (onSelectTreeItem)="selectSubJob($event)" 
-        (onTreeItemsChanged)="visibleSubJobs = $event"></app-user-tree-table>
-} -->
+
 
   </div>

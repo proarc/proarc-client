@@ -79,10 +79,10 @@
   .step-row.err .step-state{color:var(--warn)}
 
   /* ---- rozbalený detail vpravo (jako u seznam-prace) ---- */
-  .cols{grid-template-columns:1fr}
-  .cols.withdetail{grid-template-columns:1fr 2fr}
-  .cols:not(.withdetail) .detailpane{display:none}
-  .cols>div{min-width:0}
+  .app-wf-cols{grid-template-columns:1fr}
+  .app-wf-cols.withdetail{grid-template-columns:1fr 2fr}
+  .app-wf-cols:not(.withdetail) .detailpane{display:none}
+  .app-wf-cols>div{min-width:0}
   .detailpane{border-left:1px solid var(--pa-border-light);background:#fbfbfc}
   .dp-head{display:flex;align-items:center;background:var(--pa-toolbar);border-bottom:1px solid var(--pa-border);padding:8px 12px;font-size:13px}
   .dp-x{margin-left:auto;border:0;background:none;font-size:15px;cursor:pointer;color:var(--pa-label)}
@@ -98,7 +98,7 @@
   .modal .req{color:var(--warn)}
   .modal .csvrow{display:flex;align-items:center;gap:10px;margin-top:4px}
   .modal .csvrow input[type=file]{display:none}
-  .modal .csvrow label.btn{display:inline-flex;align-items:center;margin:0}
+  .modal .csvrow label.app-wf-btn{display:inline-flex;align-items:center;margin:0}
   .modal .foot{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:16px}
   .modal .foot .addcount{margin-right:auto;color:var(--pa-label);font-size:12px}
-  .btn.lg{padding:9px 18px;font-size:13px}
+  .app-wf-btn.lg{padding:9px 18px;font-size:13px}
