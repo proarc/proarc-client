@@ -296,7 +296,8 @@ export class UserTableColoredComponent {
       // stop on dblclick
       return;
     }
-    this.selectItem.emit({ item, event, idx })
+    // this.selectItem.emit({ item, event, idx })
+    this.expandItem(item)
   }
 
   onOpenItem(item: TableItem, event: MouseEvent) {
