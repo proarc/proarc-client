@@ -252,15 +252,20 @@
     'internalProfile.urnnbn',
     'internalProfile.deletion',
     'internalProfile.updateCatalogRecords',
+    'internalProfile.backfillLogMetadata',
     'uploadProfile.proarc',
     'uploadProfile.kramerius',
+    'externalProfile.bagit',
+    'externalProfile.cesnet',
+    'externalProfile.cesnetCatalog',
+    'externalProfile.cesnetCheck',
+    'externalProfile.thumbnail',
     'externalProfile.pero',
     'externalProfile.pdfa',
     'internalProfile.indexObjectsToSolr',
     'internalProfile.indexParentsToSolr',
     'internalProfile.objectDistribution',
-    'internalProfile.upgradeMods38',
-    'externalProfile.thumbnail'
+    'internalProfile.upgradeMods38'
   ],
 
 
