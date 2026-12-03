@@ -17,40 +17,40 @@
 <div class="app-wf-pagehead">
     <h1>{{ 'workflow.job_detail' | translate }}</h1>
     <div class="app-wf-actions">
-        <button class="app-wf-btn warn" id="btnFlag">⚠ Nahlásit k revizi</button>
-        <button class="app-wf-btn warn" id="btnDiscard">🚫 Vyřadit</button>
+        <button class="app-wf-btn app-wf-warn" id="btnFlag">⚠ Nahlásit k revizi</button>
+        <button class="app-wf-btn app-wf-warn" id="btnDiscard">🚫 Vyřadit</button>
     </div>
 </div>
 @if(job) {
-<div class="headcard">
-    <span class="thumb"></span>
+<div class="app-wf-headcard">
+    <span class="app-wf-thumb"></span>
     <div>
         <h2>{{ job.label }}</h2>
-        <div class="meta">K 12345 · ČNB cnb002345678 · projekt NDK 2026</div>
+        <div class="app-wf-meta">K 12345 · ČNB cnb002345678 · projekt NDK 2026</div>
     </div>
-    <div class="stat">
+    <div class="app-wf-stat">
         <div>
-            <div class="k">Aktuální krok</div>
-            <div class="v" id="aktKrokVal" style="color:var(--pa-link)" [title]="job.nextTaskHint">{{ job.nextTaskLabel
+            <div class="app-wf-k">Aktuální krok</div>
+            <div class="app-wf-v" id="aktKrokVal" style="color:var(--pa-link)" [title]="job.nextTaskHint">{{ job.nextTaskLabel
                 }}</div>
         </div>
         <div>
-            <div class="k">Stav položky</div>
-            <div class="v"><span class="app-wf-badge app-wf-b-info" id="stavPolozky">{{ job.state }}</span><span
+            <div class="app-wf-k">Stav položky</div>
+            <div class="app-wf-v"><span class="app-wf-badge app-wf-b-info" id="stavPolozky">{{ job.state }}</span><span
                     id="revizeBadge"></span>
             </div>
         </div>
         <div>
-            <div class="k">Priorita</div>
-            <div class="v"><select class="prio-sel" [(ngModel)]="job.priority">
+            <div class="app-wf-k">Priorita</div>
+            <div class="app-wf-v"><select class="app-wf-prio-sel" [(ngModel)]="job.priority">
                     @for(pr of wfconfig.priorities; track pr) {
                     <option [value]="pr.code">{{ pr.value }}</option>
                     }
                 </select></div>
         </div>
         <div>
-            <div class="k">Přiřazená skupina</div>
-            <div class="v"><select class="prio-sel" title="Změnit může uživatel s vyšším oprávněním">
+            <div class="app-wf-k">Přiřazená skupina</div>
+            <div class="app-wf-v"><select class="app-wf-prio-sel" title="Změnit může uživatel s vyšším oprávněním">
                     <option>Kurátoři DK</option>
                     <option>Katalogizátoři</option>
                     <option>Zpracovatelé</option>
@@ -58,17 +58,17 @@
                 </select></div>
         </div>
         <div>
-            <div class="k">Přiřazený uživatel</div>
-            <div class="v"><select class="prio-sel" title="Změnit může uživatel s vyšším oprávněním">
+            <div class="app-wf-k">Přiřazený uživatel</div>
+            <div class="app-wf-v"><select class="app-wf-prio-sel" title="Změnit může uživatel s vyšším oprávněním">
                     <option>Lucie Benešová</option>
                     <option>Petr Kovář</option>
                     <option>— nepřiřazeno —</option>
                 </select></div>
         </div>
         <div>
-            <div class="k">Labely</div>
-            <div class="v" id="itemLabels"><span class="lbl" style="background:#c0392b">spěchá</span><span class="lbl"
-                    style="background:#7b3fa0">destruktivní</span><button class="lbl-add" id="addLbl"
+            <div class="app-wf-k">Labely</div>
+            <div class="app-wf-v" id="itemLabels"><span class="app-wf-lbl" style="background:#c0392b">spěchá</span><span class="app-wf-lbl"
+                    style="background:#7b3fa0">destruktivní</span><button class="app-wf-lbl-add" id="addLbl"
                     title="Přidat štítek">+ štítek</button></div>
         </div>
     </div>
@@ -77,97 +77,97 @@
 <div class="app-wf-panel">
     <div class="app-wf-ph">Bibliografické údaje</div>
     <div class="app-wf-pb">
-        <div class="bib-grid">
-            <span class="k">Název</span><span>{{ physicalDocument?.label }}</span>
-            <span class="k">Rok vydání</span><span>{{ physicalDocument?.year }}</span>
-            <span class="k">Signatura</span><span>{{ physicalDocument?.signature }}</span>
-            <span class="k">Čárový kód</span><span>{{ physicalDocument?.barcode }}</span>
-            <span class="k">ČNB</span><span></span>
-            <span class="k">ISBN</span><span></span>
-            <span class="k">Sysno</span><span>{{ physicalDocument?.field001 }}</span>
-            <span class="k">Rozsah</span><span></span>
-            <span class="k">Licence</span><span></span>
-            <span class="k">Sbírka</span><span></span>
-            <span class="k">Digitalizační projekt</span><span></span>
-            <span class="k">Datum vytvoření</span><span></span>
-            <span class="k">Datum poslední úpravy</span><span></span>
+        <div class="app-wf-bib-grid">
+            <span class="app-wf-k">Název</span><span>{{ physicalDocument?.label }}</span>
+            <span class="app-wf-k">Rok vydání</span><span>{{ physicalDocument?.year }}</span>
+            <span class="app-wf-k">Signatura</span><span>{{ physicalDocument?.signature }}</span>
+            <span class="app-wf-k">Čárový kód</span><span>{{ physicalDocument?.barcode }}</span>
+            <span class="app-wf-k">ČNB</span><span></span>
+            <span class="app-wf-k">ISBN</span><span></span>
+            <span class="app-wf-k">Sysno</span><span>{{ physicalDocument?.field001 }}</span>
+            <span class="app-wf-k">Rozsah</span><span></span>
+            <span class="app-wf-k">Licence</span><span></span>
+            <span class="app-wf-k">Sbírka</span><span></span>
+            <span class="app-wf-k">Digitalizační projekt</span><span></span>
+            <span class="app-wf-k">Datum vytvoření</span><span></span>
+            <span class="app-wf-k">Datum poslední úpravy</span><span></span>
         </div>
     </div>
 </div>
 
-<div class="layout">
-    <div class="timeline" id="timeline">
+<div class="app-wf-layout">
+    <div class="app-wf-timeline" id="timeline">
         @for(task of tasks; track task) {
-        <div class="tl-step" [class.sel]="task.selected" (click)="selectTask(task)">
-            <div><span class="tl-num" [class.done]="task.closed" [class.cur]="task.profileName === job.nextTaskId">{{
+        <div class="app-wf-tl-step" [class.app-wf-sel]="task.selected" (click)="selectTask(task)">
+            <div><span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.profileName === job.nextTaskId">{{
                     task.closed ? '✓' : task.order}}</span></div>
             <div>
-                <div class="tl-name">{{ task.profileLabel }}</div>
+                <div class="app-wf-tl-name">{{ task.profileLabel }}</div>
                 <div class="app-wf-subtle">Automatický · Systém</div>
             </div>
-            <div class="tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}<br>Dokončeno {{ task.closed ?
+            <div class="app-wf-tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}<br>Dokončeno {{ task.closed ?
                 (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</div>
             <div><span [class]="'app-wf-badge app-wf-b-' + task.state">{{ task.state }}</span></div>
         </div>
         }
-        <!-- <div class="tl-step">
-      <div><span class="tl-num done">✓</span></div>
-      <div><div class="tl-name">Kontrola duplicit v Registru digitalizace</div><div class="subtle">Automatický · Systém</div></div>
-      <div class="tl-times">Zahájeno 20.04. 09:02<br>Dokončeno 20.04. 09:03</div>
-      <div><span class="badge b-ok">Dokončeno</span></div></div><div class="tl-step">
-      <div><span class="tl-num done">✓</span></div>
-      <div><div class="tl-name">Kontrola v SDNNT</div><div class="subtle">Automatický · Systém</div></div>
-      <div class="tl-times">Zahájeno 20.04. 09:03<br>Dokončeno 20.04. 09:04</div>
-      <div><span class="badge b-ok">Dokončeno</span></div></div><div class="tl-step">
-      <div><span class="tl-num done">✓</span></div>
-      <div><div class="tl-name">Kontrola v Souborném katalogu</div><div class="subtle">Automatický · Systém</div></div>
-      <div class="tl-times">Zahájeno 20.04. 09:04<br>Dokončeno 20.04. 09:04</div>
-      <div><span class="badge b-ok">Dokončeno</span></div></div><div class="tl-step">
-      <div><span class="tl-num cur">5</span></div>
-      <div><div class="tl-name">Návrh licence a zpřístupnění</div><div class="subtle">Poloautomatický · Kurátoři DK · Lucie Benešová</div></div>
-      <div class="tl-times">Zahájeno 24.04. 09:01<br>Dokončeno —</div>
-      <div><span class="badge b-info">Probíhá</span></div></div><div class="tl-step">
-      <div><span class="tl-num ">6</span></div>
-      <div><div class="tl-name">Rekatalogizace<span class="tl-opt">volitelný</span></div><div class="subtle">Manuální · Katalogizátoři</div></div>
-      <div class="tl-times">Zahájeno —<br>Dokončeno —</div>
-      <div><span class="badge b-wait">Čeká</span></div></div><div class="tl-step">
-      <div><span class="tl-num ">7</span></div>
-      <div><div class="tl-name">Odeslání k přípravě do digitalizace</div><div class="subtle">Manuální · Kurátoři DK</div></div>
-      <div class="tl-times">Zahájeno —<br>Dokončeno —</div>
-      <div><span class="badge b-wait">Čeká</span></div></div> -->
+        <!-- <div class="app-wf-tl-step">
+      <div><span class="app-wf-tl-num app-wf-done">✓</span></div>
+      <div><div class="app-wf-tl-name">Kontrola duplicit v Registru digitalizace</div><div class="app-wf-subtle">Automatický · Systém</div></div>
+      <div class="app-wf-tl-times">Zahájeno 20.04. 09:02<br>Dokončeno 20.04. 09:03</div>
+      <div><span class="app-wf-badge app-wf-b-ok">Dokončeno</span></div></div><div class="app-wf-tl-step">
+      <div><span class="app-wf-tl-num app-wf-done">✓</span></div>
+      <div><div class="app-wf-tl-name">Kontrola v SDNNT</div><div class="app-wf-subtle">Automatický · Systém</div></div>
+      <div class="app-wf-tl-times">Zahájeno 20.04. 09:03<br>Dokončeno 20.04. 09:04</div>
+      <div><span class="app-wf-badge app-wf-b-ok">Dokončeno</span></div></div><div class="app-wf-tl-step">
+      <div><span class="app-wf-tl-num app-wf-done">✓</span></div>
+      <div><div class="app-wf-tl-name">Kontrola v Souborném katalogu</div><div class="app-wf-subtle">Automatický · Systém</div></div>
+      <div class="app-wf-tl-times">Zahájeno 20.04. 09:04<br>Dokončeno 20.04. 09:04</div>
+      <div><span class="app-wf-badge app-wf-b-ok">Dokončeno</span></div></div><div class="app-wf-tl-step">
+      <div><span class="app-wf-tl-num app-wf-cur">5</span></div>
+      <div><div class="app-wf-tl-name">Návrh licence a zpřístupnění</div><div class="app-wf-subtle">Poloautomatický · Kurátoři DK · Lucie Benešová</div></div>
+      <div class="app-wf-tl-times">Zahájeno 24.04. 09:01<br>Dokončeno —</div>
+      <div><span class="app-wf-badge app-wf-b-info">Probíhá</span></div></div><div class="app-wf-tl-step">
+      <div><span class="app-wf-tl-num ">6</span></div>
+      <div><div class="app-wf-tl-name">Rekatalogizace<span class="app-wf-tl-opt">volitelný</span></div><div class="app-wf-subtle">Manuální · Katalogizátoři</div></div>
+      <div class="app-wf-tl-times">Zahájeno —<br>Dokončeno —</div>
+      <div><span class="app-wf-badge app-wf-b-wait">Čeká</span></div></div><div class="app-wf-tl-step">
+      <div><span class="app-wf-tl-num ">7</span></div>
+      <div><div class="app-wf-tl-name">Odeslání k přípravě do digitalizace</div><div class="app-wf-subtle">Manuální · Kurátoři DK</div></div>
+      <div class="app-wf-tl-times">Zahájeno —<br>Dokončeno —</div>
+      <div><span class="app-wf-badge app-wf-b-wait">Čeká</span></div></div> -->
 
     </div>
 
     @if(selectedTask) {
-    <div class="detailpanel" id="panel">
+    <div class="app-wf-detailpanel" id="panel">
         <h3>Detail kroku – {{selectedTask?.order}}. {{ selectedTask?.profileLabel }}</h3>
-        <div class="dp-done">✓ Dokončil: <b>—</b> · 20.04. 09:02</div>
-        <div class="dp-kv">
-            <span class="k">Typ kroku</span><span>Automatický</span>
-            <span class="k">Přiřazeno</span><span>—</span>
-            <span class="k">Skupina</span><span>Systém</span>
-            <span class="k">Stav</span><span><span class="app-wf-badge app-wf-b-ok"> {{ selectedTask?.state }}</span></span>
+        <div class="app-wf-dp-done">✓ Dokončil: <b>—</b> · 20.04. 09:02</div>
+        <div class="app-wf-dp-kv">
+            <span class="app-wf-k">Typ kroku</span><span>Automatický</span>
+            <span class="app-wf-k">Přiřazeno</span><span>—</span>
+            <span class="app-wf-k">Skupina</span><span>Systém</span>
+            <span class="app-wf-k">Stav</span><span><span class="app-wf-badge app-wf-b-ok"> {{ selectedTask?.state }}</span></span>
 
-            <span class="k">Zahájeno</span><span>20.04. 09:02</span>
+            <span class="app-wf-k">Zahájeno</span><span>20.04. 09:02</span>
 
         </div>
-        <div class="dp-sec">
-            <div class="t">Popis kroku</div>
+        <div class="app-wf-dp-sec">
+            <div class="app-wf-t">Popis kroku</div>
             <div>{{ selectedTask?.note }}</div>
         </div>
-        <div class="dp-sec">
-            <div class="t">Výstupy kroku</div>
+        <div class="app-wf-dp-sec">
+            <div class="app-wf-t">Výstupy kroku</div>
             <ul>
                 <li>Bez nalezené duplicity</li>
             </ul>
         </div>
 
-        <div class="dp-sec"><div class="t">Úkony</div>
-            <label class="dp-check"><input type="checkbox" id="chkRozvazani"> Rozvázání</label>
-            <label class="dp-check"><input type="checkbox" id="chkRozrezani"> Rozřezání</label>
+        <div class="app-wf-dp-sec"><div class="app-wf-t">Úkony</div>
+            <label class="app-wf-dp-check"><input type="checkbox" id="chkRozvazani"> Rozvázání</label>
+            <label class="app-wf-dp-check"><input type="checkbox" id="chkRozrezani"> Rozřezání</label>
         </div>
 
-        <div class="dp-sec"><div class="t">Parametry</div>
+        <div class="app-wf-dp-sec"><div class="app-wf-t">Parametry</div>
         @for(param of selectedTask.parameters; track $index;) {
         @switch (param.displayType) {
             @case ('TEXT') {
@@ -198,7 +198,7 @@
         }   
         </div>
         
-        <div class="dp-sec" style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="app-wf-dp-sec" style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="app-wf-btn app-wf-primary">✓ Dokončit krok</button>
             <button class="app-wf-btn">⏭ Přeskočit krok</button>
         </div>
