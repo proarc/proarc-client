@@ -1,7 +1,7 @@
 @if (loading) {
   <mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
 }
-@if (!loading) {
+@if (!loading && layout.item) {
   <div class="app-fxLayout app-column app-fill app-editor-wrapper">
     <div class="app-fxLayout app-row app-center-v app-gap-4 app-breadcrumbsbar">
       <div class="app-fxLayout app-row app-center-v app-inner app-view-border-right app-pr-4">

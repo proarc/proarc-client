@@ -3038,7 +3038,8 @@
       "label": "Vzhled formuláře",
       "highlightFormBorders": "Highlight form borders",
       "borderformField": "Border a form field"
-    }
+    },
+    "no-results": "No records found"
   },
   "button": {
     "retryCatalogUpdate": "Retry catalog update",

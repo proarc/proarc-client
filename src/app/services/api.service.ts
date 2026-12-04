@@ -903,7 +903,7 @@ export class ApiService {
       root: parent,
       parent: parent
     };
-    return this.get('object/member', params).pipe(map((response: any) => DocumentItem.fromJsonArray(response['response']['data'])));
+    return this.get('object/member', params).pipe(map((response: any) => response['response']['data'] ? DocumentItem.fromJsonArray(response['response']['data']) : []));
   }
 
   getBatchPages(id: string): Observable<any> {

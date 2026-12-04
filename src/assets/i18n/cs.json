@@ -3072,7 +3072,8 @@
       "label": "Vzhled formuláře",
       "highlightFormBorders": "Zvýraznit ohraničení formuláře",
       "borderformField": "Ohraničit pole formuláře"
-    }
+    },
+    "no-results": "Nebyly nalezeny žádné záznamy"
   },
   "button": {
     "retryCatalogUpdate": "Opakovat zápis do katalogu",

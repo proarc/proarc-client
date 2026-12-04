@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AngularSplitModule } from 'angular-split';
 import { DocumentItem } from '../../model/documentItem.model';
 import { MatDialog } from '@angular/material/dialog';
@@ -55,6 +55,7 @@ export class RepositoryComponent {
     private router: Router,
     private route: ActivatedRoute,
     public auth: AuthService,
+    private translator: TranslateService,
     public config: Configuration,
     private ui: UIService,
     private api: ApiService,
@@ -186,6 +187,12 @@ export class RepositoryComponent {
     const rChildren = this.api.getRelations(pid);
     const rParent = this.api.getParent(pid);
     forkJoin([rDoc, rChildren, rParent]).subscribe(([item, children, parent]: [DocumentItem, DocumentItem[], DocumentItem]) => {
+
+      if (!item) {
+        this.loading = false;
+        this.ui.showErrorDialogFromString(this.translator.instant('desc.no-results'));
+        return;
+      }
       this.layout.item = item;
       this.layout.items.set([...children]);
       if (keepSelection) {
