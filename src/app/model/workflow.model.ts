@@ -60,6 +60,7 @@ export class WorkFlow {
   hasChildren: boolean;
   loadingChildren: boolean;
   anyChild: boolean;
+  children: WorkFlow[];
   hidden: boolean;
 }
 
@@ -97,6 +98,7 @@ export interface TreeWorkFlow extends WorkFlow {
   childrenLoaded: boolean;
   loadingChildren: boolean;
   anyChild: boolean;
+  children: TreeWorkFlow[];
   hidden: boolean;
 }
 

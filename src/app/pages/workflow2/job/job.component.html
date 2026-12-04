@@ -23,7 +23,7 @@
 </div>
 @if(job) {
 <div class="app-wf-headcard">
-    <span class="app-wf-thumb"></span>
+    <span class="app-wf-thumb" [style.backgroundImage]="'url(' + (thumb() | protectedResource | async) + ')'" ><img /></span>
     <div>
         <h2>{{ job.label }}</h2>
         <div class="app-wf-meta">K 12345 · ČNB cnb002345678 · projekt NDK 2026</div>

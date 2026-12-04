@@ -102,7 +102,6 @@ export class UserTableColoredComponent {
   progressMap = input<{[key: string]: string}>({});
 
   expandedElement: any[];
-  children = signal<any[]>([]);
 
   constructor(
     private api: ApiService,
@@ -419,6 +418,7 @@ export class UserTableColoredComponent {
     item.expanded = !item.expanded;
     this.expandedElement = this.expandedElement === item ? null : item;
     
+    if (!item.childrenLoaded)
     this.getWorkFlowItems(item);
       
   }
@@ -427,7 +427,7 @@ export class UserTableColoredComponent {
       let params = '?parentId=' + treeItem.id;
       // params += '&_sortBy=' + (this.sortAsc ? '' : '-') + this.sortField;
 
-      this.children.set([]);
+      treeItem.children = [];
       treeItem.loadingChildren = true;
   
       this.api.getWorkflow(params).subscribe((resp: any) => {
@@ -450,7 +450,7 @@ export class UserTableColoredComponent {
           return ti;
         });
   
-        this.children.set([...children]);
+        treeItem.children = children;
        
       });
     }

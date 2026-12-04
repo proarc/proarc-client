@@ -11,15 +11,16 @@ import { WorkFlow, WorkFlowMaterial, Task } from '../../../model/workflow.model'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { FormsModule } from '@angular/forms';
 import { WfConfiguration } from '../wf-configuration';
-import { DatePipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
+import { ProtectedResourcePipe } from '../../../shared/protected-resource.pipe';
 
 @Component({
   selector: 'app-job',
-  imports: [FormsModule, RouterModule, TranslateModule, DatePipe, 
+  imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
     MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
@@ -165,6 +166,15 @@ export class JobComponent {
 
 
     return this.config.getValueMap(field);
+  }
+
+  thumb() {
+    if (this.digitalObject?.pid) {
+      return this.api.getStreamUrl(this.digitalObject.pid, 'THUMBNAIL');
+    } else {
+      return '';
+    }
+    
   }
 
 }

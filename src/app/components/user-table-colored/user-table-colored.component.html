@@ -154,9 +154,10 @@
 <ng-container matColumnDef="expandedDetail">
   <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="app-p-0">
     <div class="app-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
-      @if(children()?.length > 0) {
+      @if(element.children?.length > 0) {
         <app-user-table-colored [withHeader]="false" [withFilters]="false" (selectItem)="selectItem.emit($event)"
-          (onFilter)="onFilter.emit($event)" (openItem)="openItem.emit($event)" [colsSettingsName]="'columnsWorkFlow'" [items]="children()"
+          (onFilter)="onFilter.emit($event)" (openItem)="openItem.emit($event)" [colsSettingsName]="'columnsWorkFlow'" 
+          [items]="element.children"
           [lists]="lists()"></app-user-table-colored>
       }
     </div>
