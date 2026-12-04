@@ -6,7 +6,7 @@
 @if (withFilters()) {
     @for(c of selectedColumns; track $index;) {
     <ng-container [matColumnDef]="c.field + '-filter'">
-      <th mat-header-cell *matHeaderCellDef [style.width]="c.width+'px'" class="app-col-filter"  [resizeColumn]="true" >
+      <th scope="col" mat-header-cell *matHeaderCellDef [style.width]="c.width+'px'" class="app-col-filter"  (columnResized)="saveColumnsSizes($event,c.field)" [resizeColumn]="true" >
 
         @switch (c.type) {
           @case ('date') {
@@ -47,7 +47,7 @@
 }
 @for(c of selectedColumns; track $index; let idx = $index; let last = $last; let first = $first;) {
   <ng-container [matColumnDef]="c.field">
-    <th mat-header-cell *matHeaderCellDef [resizeColumn]="true" (columnResized)="saveColumnsSizes($event,c.field)" [style.width]="c.width + 'px'" >
+    <th scope="col" mat-header-cell *matHeaderCellDef [resizeColumn]="true" (columnResized)="saveColumnsSizes($event,c.field)" [style.width]="c.width + 'px'" >
       @if (last) {
         <div class="app-fxLayout app-row app-center-v">
           @if (c.field !== 'isLocked' && c.type !== 'action') {
@@ -153,7 +153,8 @@
 
 <ng-container matColumnDef="expandedDetail">
   <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="app-p-0">
-    <div class="app-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
+    <!-- <div class="app-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'"> -->
+    <div class="app-detail" [@detailExpand]="element.expanded ? 'expanded' : 'collapsed'">
       @if(element.children?.length > 0) {
         <app-user-table-colored [withHeader]="false" [withFilters]="false" (selectItem)="selectItem.emit($event)"
           (onFilter)="onFilter.emit($event)" (openItem)="openItem.emit($event)" [colsSettingsName]="'columnsWorkFlow'" 
@@ -172,8 +173,6 @@
   <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
 }
 
-
-        
         <tr mat-row *matRowDef="let row; columns: displayedColumns; let idx=index" #matrow [id]="'tr_'+row.pid"
           (click)="onSelectItem(row, $event, idx)" (dblclick)="onOpenItem(row, $event)" class="app-cursor-pointer"
           [class.app-selected]="row.selected" [class.app-invalid]="row.invalid"
@@ -182,6 +181,7 @@
           [style.color]="rowColor(row).color" [style.backgroundColor]="rowColor(row).bgcolor"
         [cdkDragDisabled]="!draggable()" [cdkDragPreviewContainer]="'parent'"></tr>
 
-        <tr mat-row *matRowDef="let r; columns: ['expandedDetail']"  class="app-row-detail" [class.app-row-expanded]="expandedElement === r"></tr>
+        <!-- <tr mat-row *matRowDef="let r; columns: ['expandedDetail']"  class="app-row-detail" [class.app-row-expanded]="expandedElement === r"></tr> -->
+        <tr mat-row *matRowDef="let r; columns: ['expandedDetail']"  class="app-row-detail" [class.app-row-expanded]="r.expanded"></tr>
 
       </table>

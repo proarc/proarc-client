@@ -414,7 +414,7 @@ export class UserTableColoredComponent {
   }
 
   expandItem(item: any) {
-    this.items().forEach((i: any) => {i.expanded = false})
+    // this.items().forEach((i: any) => {i.expanded = false})
     item.expanded = !item.expanded;
     this.expandedElement = this.expandedElement === item ? null : item;
     
