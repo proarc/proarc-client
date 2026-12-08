@@ -127,25 +127,6 @@
 
 .app-wf-loc-row { margin-top: 7px; font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
 
-.app-wf-seg3 {
-  display: inline-flex;
-  border: 1px solid var(--pa-border);
-  border-radius: 3px;
-  overflow: hidden;
-
-  button {
-    border: 0;
-    border-right: 1px solid var(--pa-border);
-    background: #fff;
-    padding: 5px 12px;
-    font-size: 12px;
-    color: var(--pa-text);
-    cursor: pointer;
-
-    &:last-child { border-right: 0; }
-    &.app-wf-active { background: var(--pa-blue); color: #fff; }
-  }
-}
 
 .app-wf-dp-check {
   display: flex;
@@ -158,56 +139,8 @@
   input { width: auto; }
 }
 
-.app-wf-dp-form {
-  label { display: block; font-size: 10.5px; color: var(--pa-label); margin: 9px 0 2px; }
-  input, select, textarea { width: 100%; border: 1px solid var(--pa-border); padding: 5px 7px; font-size: 12.5px; font-family: inherit; background: #fff; }
-  .app-wf-hint { background: #f7fafd; border-left: 3px solid var(--pa-blue); padding: 8px 10px; font-size: 12px; color: #36506e; margin-top: 4px; line-height: 1.5; }
-}
-
 .app-wf-prio-sel { border: 1px solid var(--pa-border); padding: 3px 6px; font-size: 12.5px; }
-
-.app-wf-conv-wrap {
-  padding: 14px 18px 26px;
-  border-top: 1px solid var(--pa-border-light);
-
-  h3 { font-size: 14px; margin: 0 0 10px; }
-}
-
-.app-wf-conv {
-  max-width: 760px;
-
-  .app-wf-c {
-    border: 1px solid var(--pa-border-light);
-    border-radius: 4px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    font-size: 12.5px;
-
-    .app-wf-meta { color: var(--pa-label); font-size: 11px; margin-bottom: 3px; }
-  }
-
-  textarea { width: 100%; border: 1px solid var(--pa-border); padding: 8px; min-height: 56px; font-family: inherit; }
-}
 
 .app-wf-lbl { display: inline-block; color: #fff; font-size: 10.5px; padding: 1px 7px; border-radius: 9px; white-space: nowrap; margin: 1px 3px 1px 0; }
 .app-wf-lbl-add { border: 1px dashed var(--pa-border); background: #fff; color: var(--pa-label); font-size: 10.5px; padding: 1px 7px; border-radius: 9px; cursor: pointer; }
 
-/* Modal: resolve problem */
-.app-wf-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, .28);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-
-  &.app-wf-open { display: flex; }
-  .app-wf-box { background: #fff; border: 1px solid var(--pa-border); box-shadow: 0 6px 24px rgba(0, 0, 0, .18); padding: 20px 22px; width: 520px; max-width: 92vw; border-radius: 3px; }
-  h3 { margin: 0 0 10px; font-size: 16px; }
-  label { display: block; font-size: 10.5px; color: var(--pa-label); margin: 10px 0 2px; }
-  input, select, textarea { width: 100%; border: 1px solid var(--pa-border); padding: 7px 9px; font-size: 12.5px; font-family: inherit; box-sizing: border-box; }
-  textarea { resize: vertical; min-height: 70px; }
-  .app-wf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .app-wf-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
-}
