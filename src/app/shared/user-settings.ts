@@ -9,10 +9,13 @@ import { TranslateService } from "@ngx-translate/core";
 import { ModelTemplate } from "../model/modelTemplate";
 import { Catalogue } from "../model/catalogue.model";
 
+export type StatisticsChart = 'productivity' | 'exports' | 'articles' | 'active' | 'storage';
+
 @Injectable()
 export class UserSettings {
 
     lang: string;
+    statisticsCharts: Partial<Record<StatisticsChart, boolean>> = {};
 
     getModsLang(): string {
       return this.lang?.split('-')[1] || this.lang || 'cs';
@@ -143,6 +146,8 @@ export class UserSettingsService {
     { field: 'descriptionStandard', selected: true, width: 100, type: 'string' },
     { field: 'partNumber', selected: true, width: 100, type: 'string' },
     { field: 'typeOfResource', selected: true, width: 130, type: 'translated' },
+    { field: 'ltpId', selected: false, width: 180, type: 'string' },
+    { field: 'ltpStatus', selected: false, width: 180, type: 'translated' },
     { field: 'filename', selected: false, width: 100, type: 'string' },
     { field: 'isLocked', selected: true, width: 100, type: 'boolean' }
 ];
@@ -250,6 +255,7 @@ public adminColumnsDefault = [
   // { field: 'deleteActionFunction', selected: true, width: 100, type: 'boolean'},
   // { field: 'changeObjectsOwnerFunction', selected: true, width: 100, type: 'boolean'},
   // { field: 'prepareBatchFunction', selected: true, width: 100, type: 'boolean'},
+  // { field: 'checkBatchFunction', selected: true, width: 100, type: 'boolean'},
   // { field: 'allObjectsFunction', selected: true, width: 100, type: 'boolean'},
   // { field: 'importToProdFunction', selected: true, width: 100, type: 'boolean'},
   // { field: 'deviceFunction', selected: true, width: 100, type: 'boolean'},
@@ -311,6 +317,14 @@ public markSequenceDialogDestTableColumnsDefault: TableColumn[] = [
     }
 
     setSettings(o: UserSettings) {
+        // Add LTP columns to older saved settings without resetting existing choices.
+        for (const key of ['columnsSearch', 'columnsSearchTree']) {
+          if (Array.isArray(o[key])) {
+            for (const column of this.columnsSearchDefault.filter(c => ['ltpId', 'ltpStatus'].includes(c.field))) {
+              if (!o[key].some(c => c.field === column.field)) o[key].push({ ...column });
+            }
+          }
+        }
         const keys = Object.keys(o);
         keys.forEach(k => {
             this.settings[k] = o[k];
@@ -340,6 +354,7 @@ public markSequenceDialogDestTableColumnsDefault: TableColumn[] = [
     }
 
     reset() {
+        this.settings.statisticsCharts = {};
       this.settings.lang = 'cs';
         this.settings.searchModel = this.config.defaultModel;
         this.settings.searchOrganization = '-';
@@ -416,6 +431,14 @@ public markSequenceDialogDestTableColumnsDefault: TableColumn[] = [
     }
 
     load(o: any) {
+        // Add LTP columns to older saved settings without resetting existing choices.
+        for (const key of ['columnsSearch', 'columnsSearchTree']) {
+          if (Array.isArray(o[key])) {
+            for (const column of this.columnsSearchDefault.filter(c => ['ltpId', 'ltpStatus'].includes(c.field))) {
+              if (!o[key].some(c => c.field === column.field)) o[key].push({ ...column });
+            }
+          }
+        }
         const keys = Object.keys(o);
         keys.forEach(k => {
           if (k !== 'columnsWorkFlowTasks')

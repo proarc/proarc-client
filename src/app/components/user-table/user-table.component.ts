@@ -25,6 +25,7 @@ import { CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray } from '@angular/cdk
 import { MatDialog } from '@angular/material/dialog';
 import { ColumnsSettingsDialogComponent } from '../../dialogs/columns-settings-dialog/columns-settings-dialog.component';
 import { TableItem } from '../../model/table-item.model';
+import { DocumentItem } from '../../model/documentItem.model';
 import { RouterModule } from '@angular/router';
 
 @Component({
@@ -56,6 +57,7 @@ export class UserTableComponent {
   getValidationError = output<string>();
   onFilter = output<{ field: string, value: string }>();
   onColumnLink = output<{ field: string, value: string }>();
+  columnsChanged = output<void>();
 
   draggable = input<boolean>();
   mousedown = output<any>();
@@ -155,7 +157,7 @@ export class UserTableComponent {
   }
 
   setColumns() {
-    const model = this.layout.selectedParentItem ? this.layout.selectedParentItem.model : this.items()[0].model
+    const model = this.layout.selectedParentItem ? this.layout.selectedParentItem.model : this.items()?.[0]?.model;
     const dialogRef = this.dialog.open(ColumnsSettingsDialogComponent, {
       id: 'ColumnsSettingsDialogComponent',
       data: {
@@ -168,6 +170,7 @@ export class UserTableComponent {
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.initColumns(this.colsSettingsName());
+        this.columnsChanged.emit();
       }
     });
   }
@@ -199,9 +202,17 @@ export class UserTableComponent {
     return el ? el.value : code;
   }
 
+  ltpHistory(item: DocumentItem): string {
+    return (item.ltpRecords || []).map(record => `${record.provider.toUpperCase()}: ${record.packageId || '-'} (v${record.version || '-'}) â€” ${this.translator.instant('ltp.states.' + record.state)}`).join('; ');
+  }
+
   translatedValue(field: string, code: string | string[]): string {
     if (Array.isArray(code)) {
       return code.map(value => this.translatedValue(field, value)).join(', ');
+    }
+    if (field === 'ltpStatus' && code) {
+      const [provider, state] = code.split(':');
+      return `${provider.toUpperCase()}: ${this.translator.instant('ltp.states.' + state)}`;
     }
     const value = this.translatedValues()[field]?.[code];
     if (value) {
