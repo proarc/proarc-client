@@ -4105,6 +4105,7 @@
     "unavailable": "Měření není dostupné / Measurement unavailable",
     "noDisks": "Nejsou k dispozici žádné disky. / No disks available.",
     "stores": "Data ProArcu / ProArc data",
+    "disks": "Jednotlivé disky / Individual disks",
     "storesPending": "Velikosti adresářů zatím nebyly spočítány. / Directory sizes have not been calculated yet.",
     "current": "Aktuální využití / Current usage",
     "disk": "Disk / Disk",

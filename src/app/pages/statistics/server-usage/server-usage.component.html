@@ -8,9 +8,25 @@
   @if (loadError) { <p role="alert" class="warning">{{ 'serverUsage.loadError' | translate }}</p> }
   @if (current?.error) { <p role="status" class="warning">{{ ('serverUsage.' + current.error) | translate }}</p> }
   @if (stale) { <p class="warning">{{ 'serverUsage.stale' | translate }}</p> }
+  @if (detail) {
+    <section class="store-sizes">
+      <h2 class="section-heading"><mat-icon aria-hidden="true">folder</mat-icon>{{ 'serverUsage.stores' | translate }}</h2>
+      <dl>
+        <div><dt>datastore</dt><dd>{{ bytes(current?.storageUsage?.datastoreSize) }}</dd></div>
+        <div><dt>objectstore</dt><dd>{{ bytes(current?.storageUsage?.objectstoreSize) }}</dd></div>
+        <div><dt>users</dt><dd>{{ bytes(current?.storageUsage?.usersSize) }}</dd></div>
+      </dl>
+      @if (current?.storageUsage?.calculatedAt) {
+        <p class="muted">{{ 'serverUsage.measuredAt' | translate }}: {{ current.storageUsage.calculatedAt | date:'dd.MM.yyyy HH:mm:ss' }}</p>
+      } @else { <p class="muted">{{ 'serverUsage.storesPending' | translate }}</p> }
+    </section>
+  }
+  @if (detail) {
+    <h2 class="section-heading disks-heading"><mat-icon aria-hidden="true">storage</mat-icon>{{ 'serverUsage.disks' | translate }}</h2>
+  }
   @if (current?.actual) {
     <p class="muted">{{ 'serverUsage.measuredAt' | translate }}: {{ current.actual.measuredAt | date:'dd.MM.yyyy HH:mm:ss' }}</p>
-    <section class="disks" [style.--disk-columns]="diskColumns" [attr.aria-label]="'serverUsage.title' | translate">
+    <section class="disks" [attr.aria-label]="'serverUsage.title' | translate">
       @for (disk of disks; track disk.id) {
         <button class="disk" (click)="openDetail(disk)" [class.selected]="detail && disk.id === diskId">
           <mat-icon class="disk-icon">storage</mat-icon>
@@ -31,17 +47,6 @@
     </section>
   }
   @if (detail) {
-    <section class="store-sizes">
-      <h2>{{ 'serverUsage.stores' | translate }}</h2>
-      <dl>
-        <div><dt>datastore</dt><dd>{{ bytes(current?.storageUsage?.datastoreSize) }}</dd></div>
-        <div><dt>objectstore</dt><dd>{{ bytes(current?.storageUsage?.objectstoreSize) }}</dd></div>
-        <div><dt>users</dt><dd>{{ bytes(current?.storageUsage?.usersSize) }}</dd></div>
-      </dl>
-      @if (current?.storageUsage?.calculatedAt) {
-        <p class="muted">{{ 'serverUsage.measuredAt' | translate }}: {{ current.storageUsage.calculatedAt | date:'dd.MM.yyyy HH:mm:ss' }}</p>
-      } @else { <p class="muted">{{ 'serverUsage.storesPending' | translate }}</p> }
-    </section>
     <section class="detail">
       <aside>
         <h2>{{ 'serverUsage.current' | translate }}</h2>

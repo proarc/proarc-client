@@ -58,10 +58,6 @@ export class ServerUsageComponent implements OnInit {
   }
 
   get disks(): UsageDisk[] { return this.current?.actual?.disks || []; }
-  get diskColumns(): number {
-    const count = this.disks.length;
-    return count ? Math.ceil(count / Math.ceil(count / 5)) : 1;
-  }
   get selectedDisk(): UsageDisk | undefined { return this.disks.find(disk => disk.id === this.diskId); }
   get diskOptions(): {id: string; name: string}[] {
     const disks = new Map<string, {id: string; name: string}>();

@@ -4078,6 +4078,7 @@
     "unavailable": "Measurement unavailable",
     "noDisks": "No disks available.",
     "stores": "ProArc data",
+    "disks": "Individual disks",
     "storesPending": "Directory sizes have not been calculated yet.",
     "current": "Current usage",
     "disk": "Disk",

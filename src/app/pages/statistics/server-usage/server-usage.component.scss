@@ -7,7 +7,7 @@ h2 { font-size: 16px; margin: 0 0 8px; }
 .disks { display: flex; flex-wrap: wrap; gap: 16px; }
 .disks > .disk {
   box-sizing: border-box;
-  flex: 1 1 calc((100% - (var(--disk-columns, 1) - 1) * 16px) / var(--disk-columns, 1));
+  flex: 1 1 100%;
   min-width: min(100%, 240px);
 }
 .disk { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #8885; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
@@ -18,11 +18,17 @@ h2 { font-size: 16px; margin: 0 0 8px; }
 .meter { display: block; height: 14px; background: #8883; border: 1px solid #8886; }
 .meter > span { display: block; height: 100%; background: var(--app-color-primary, #456aa5); }
 .meter > span.full { background: #ce3945; }
-.store-sizes { margin: 12px 0; padding: 12px; border: 1px solid #8885; border-radius: 6px; }
-.store-sizes dl { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; }
+.store-sizes { margin: 12px 0 28px; padding: 18px; border: 1px solid #8885; border-inline-start: 4px solid var(--app-color-primary, #456aa5); border-radius: 6px; background: var(--app-color-gray-1); }
+.section-heading { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.section-heading mat-icon { color: var(--app-color-primary, #456aa5); flex-shrink: 0; }
+.store-sizes .section-heading { margin-bottom: 16px; }
+.disks-heading { border-top: 1px solid #8885; padding-top: 20px; margin-bottom: 12px; }
+.store-sizes dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 16px; }
+.store-sizes dl > div { min-width: 0; padding: 8px 16px; border-inline-start: 2px solid #8885; overflow-wrap: anywhere; }
 dt { opacity: .7; margin-bottom: 2px; }
 dd { margin: 0 0 10px; font-size: 18px; font-variant-numeric: tabular-nums; }
-.store-sizes dd { margin: 0; }
+.store-sizes dt { margin-bottom: 8px; }
+.store-sizes dd { margin: 0; font-size: 28px; font-weight: 500; }
 .detail { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; margin-top: 18px; }
 aside, .history { min-width: 0; border: 1px solid #8885; border-radius: 6px; padding: 18px; }
 .detail h2 { font-size: 18px; }
@@ -42,6 +48,7 @@ summary { cursor: pointer; padding: 6px 0; }
 table { border-collapse: collapse; width: 100%; text-align: left; }
 td, th { padding: 10px; border-bottom: 1px solid #8884; white-space: nowrap; }
 @media (max-width: 800px) { .detail { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .store-sizes dl { grid-template-columns: 1fr; } }
 
 .preview .disk { padding: 12px; }
 .preview .disk-icon, .preview .path { display: none; }
