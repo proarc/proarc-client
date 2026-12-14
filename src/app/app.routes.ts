@@ -52,6 +52,8 @@ export const routes: Routes = [
             { path: 'admin/:id/edit-user', component: EditUserComponent },
             { path: 'admin/new-user', component: NewUserComponent },
             { path: 'workflow2', component: Workflow2Component },
+            { path: 'workflow2/groups', loadComponent: () => import('./pages/workflow-groups/workflow-groups.component').then(m => m.WorkflowGroupsComponent) },
+            { path: 'workflow2/labels', loadComponent: () => import('./pages/workflow-labels/workflow-labels.component').then(m => m.WorkflowLabelsComponent) },
             { path: 'workflow2/:id', component: JobComponent },
 
             { path: 'workflow',

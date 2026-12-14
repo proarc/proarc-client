@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  --workflow-text-size: 14px;
+  --workflow-heading-size: 16px;
+  --workflow-heading-weight: 600;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: var(--workflow-text-size);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+button, table, td { font: inherit; letter-spacing: inherit; }
+th {
+  font-family: inherit;
+  font-size: var(--workflow-heading-size);
+  font-weight: var(--workflow-heading-weight);
+  letter-spacing: inherit;
+}
+.groups-content { min-height: 0; }
+.app-formbar { flex-wrap: wrap; flex-shrink: 0; }
+.groups-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  &.has-selection { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+.groups-table { overflow: auto; min-width: 0; border-radius: 8px; }
+.members-panel { min-width: 0; min-height: 0; }
+table { width: 100%; table-layout: fixed; }
+td { overflow-wrap: anywhere; }
+.mat-column-label { width: 40%; }
+tr.mat-mdc-row { cursor: pointer; }
+.empty { padding: 2rem; text-align: center; }
+.hint { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 40rem; }
+
+@media (max-width: 900px) {
+  .groups-layout.has-selection {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, 35vh) minmax(280px, 1fr);
+    overflow: auto;
+  }
+}

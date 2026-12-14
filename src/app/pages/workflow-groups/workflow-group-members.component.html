@@ -1,0 +1,34 @@
+<header class="members-header">
+  <mat-icon aria-hidden="true">group</mat-icon>
+  <h2>{{ 'workflowGroups.members' | translate }}: {{ group.label }}</h2>
+  @if (loaded) { <span class="member-count">{{ memberIds.length }}</span> }
+</header>
+@if (loading || saving) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+@if (error) {
+  <p role="alert">{{ error }}</p>
+  @if (!loaded) { <button mat-stroked-button (click)="load()" [disabled]="loading || blocked">{{ 'workflowGroups.refresh' | translate }}</button> }
+}
+@if (loaded) {
+  @if (canManage) {
+    <div class="member-form">
+      <mat-form-field [appearance]="settings.appearance" subscriptSizing="dynamic">
+        <mat-label>{{ 'workflowGroups.selectUser' | translate }}</mat-label>
+        <mat-select [(ngModel)]="selectedUserId" [disabled]="saving || blocked || availableUsers.length === 0">
+          @for (user of availableUsers; track user.userId) { <mat-option [value]="user.userId">{{ userLabel(user.userId) }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <button mat-flat-button (click)="changeMember(selectedUserId, true)" [disabled]="selectedUserId === null || saving || blocked"><mat-icon>person_add</mat-icon>{{ 'workflowGroups.addMember' | translate }}</button>
+      @if (availableUsers.length === 0) { <span class="available-empty">{{ 'workflowGroups.noAvailableUsers' | translate }}</span> }
+    </div>
+  }
+  <ul class="member-list">
+    @for (id of memberIds; track id) {
+      <li>
+        <span class="member-avatar"><mat-icon aria-hidden="true">person</mat-icon></span>
+        <span class="member-name">{{ userLabel(id) }}</span>
+        @if (canManage) { <button mat-button color="warn" (click)="changeMember(id, false)" [disabled]="saving || blocked" [attr.aria-label]="('workflowGroups.removeMember' | translate) + ': ' + userLabel(id)"><mat-icon>person_remove</mat-icon>{{ 'workflowGroups.removeMember' | translate }}</button> }
+      </li>
+    }
+  </ul>
+  @if (memberIds.length === 0) { <p class="members-empty">{{ 'workflowGroups.noMembers' | translate }}</p> }
+}

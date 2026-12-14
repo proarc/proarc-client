@@ -9,6 +9,14 @@
     </div>
   </div>
 
+  @if (selectedUser && auth.user.updateUserFunction) {
+    <div class="app-content-wrapper app-formbar app-savebar">
+      <button mat-stroked-button (click)="save()">
+        <mat-icon>save</mat-icon>{{ 'button.save' | translate }}
+      </button>
+    </div>
+  }
+
   <div class="app-fxFlex app-content-wrapper app-oa-y app-edit-user">
     @if (selectedUser) {
       <fieldset class="app-p-4 app-mb-4">
@@ -109,11 +117,10 @@
           </div>
         </div>
       </fieldset>
-      <div class="app-mb-2">
-        @if (auth.user.updateUserFunction) {
-          <button matButton="filled" (click)="save()">{{ 'button.save' | translate }}</button>
-        }
-      </div>
+      <fieldset class="app-p-4 app-mb-4">
+        <legend>{{ 'workflowGroups.userMembership' | translate }}</legend>
+        <app-user-workflow-groups [userId]="selectedUser.userId"></app-user-workflow-groups>
+      </fieldset>
     }
   </div>
 </div>

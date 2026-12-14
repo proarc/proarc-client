@@ -24,6 +24,8 @@ import { Ocr } from '../model/ocr.model';
 import { Page } from '../model/page.model';
 import { User } from '../model/user.model';
 import { WorkFlow } from '../model/workflow.model';
+import { WorkflowGroup, WorkflowGroupInput } from '../model/workflow-group.model';
+import { WorkflowLabel, WorkflowLabelInput } from '../model/workflow-label.model';
 import { Metadata } from '../model/metadata.model';
 import { AudioPagesUpdateHolder } from '../editors/editor-audioPages/editor-audioPages.component';
 import { PageUpdateHolder } from './layout-service';
@@ -1343,6 +1345,112 @@ export class ApiService {
 
   getWorkflow(params: string): Observable<any> {
     return this.get('workflow' + params);
+  }
+
+  getWorkflowGroups(): Observable<WorkflowGroup[]> {
+    return this.get('workflow/collaboration/groups').pipe(map(result => this.workflowGroupData<WorkflowGroup>(result)));
+  }
+
+  getUserWorkflowGroups(userId: number): Observable<WorkflowGroup[]> {
+    return this.get('workflow/collaboration/groups', {userId}).pipe(
+      map(result => this.workflowGroupData<WorkflowGroup>(result)));
+  }
+
+  createWorkflowGroup(value: WorkflowGroupInput): Observable<WorkflowGroup[]> {
+    return this.post('workflow/collaboration/groups', this.workflowGroupParams(value)).pipe(
+      map(result => this.workflowGroupData<WorkflowGroup>(result)));
+  }
+
+  updateWorkflowGroup(item: WorkflowGroup, value: WorkflowGroupInput): Observable<WorkflowGroup[]> {
+    const body = this.workflowGroupParams(value).set('id', item.id).set('timestamp', item.timestamp);
+    return this.put('workflow/collaboration/groups', body).pipe(map(result => this.workflowGroupData<WorkflowGroup>(result)));
+  }
+
+  deleteWorkflowGroup(id: number): Observable<WorkflowGroup[]> {
+    return this.delete('workflow/collaboration/groups', {id}).pipe(map(result => this.workflowGroupData<WorkflowGroup>(result)));
+  }
+
+  getWorkflowGroupMembers(groupId: number): Observable<number[]> {
+    return this.get('workflow/collaboration/groups/members', {groupId}).pipe(map(result => this.workflowGroupData<number>(result)));
+  }
+
+  addWorkflowGroupMember(groupId: number, userId: number): Observable<number[]> {
+    const body = new HttpParams().set('groupId', groupId).set('userId', userId);
+    return this.post('workflow/collaboration/groups/members', body).pipe(map(result => this.workflowGroupData<number>(result)));
+  }
+
+  removeWorkflowGroupMember(groupId: number, userId: number): Observable<number[]> {
+    return this.delete('workflow/collaboration/groups/members', {groupId, userId}).pipe(map(result => this.workflowGroupData<number>(result)));
+  }
+
+  private workflowGroupParams(value: WorkflowGroupInput): HttpParams {
+    return new HttpParams().set('label', value.label.trim()).set('hint', value.hint || '').set('note', value.note || '');
+  }
+
+  private workflowGroupData<T>(result: any): T[] {
+    const response = result?.response;
+    if (response?.status !== 0 || !Array.isArray(response.data)) {
+      throw new Error(response?.errorMessage || response?.dataAsError || 'Invalid workflow groups response');
+    }
+    return response.data;
+  }
+
+  getWorkflowLabels(): Observable<WorkflowLabel[]> {
+    return this.get('workflow/collaboration/labels').pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  getWorkflowJobLabels(jobId: number): Observable<WorkflowLabel[]> {
+    return this.get('workflow/collaboration/jobs/labels', {jobId}).pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  addWorkflowJobLabel(jobId: number, labelId: number): Observable<WorkflowLabel[]> {
+    const body = new HttpParams().set('jobId', jobId).set('labelId', labelId);
+    return this.post('workflow/collaboration/jobs/labels', body).pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  removeWorkflowJobLabel(jobId: number, labelId: number): Observable<WorkflowLabel[]> {
+    return this.delete('workflow/collaboration/jobs/labels', {jobId, labelId}).pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  createWorkflowLabel(value: WorkflowLabelInput): Observable<WorkflowLabel[]> {
+    return this.post('workflow/collaboration/labels', this.workflowLabelParams(value)).pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  updateWorkflowLabel(item: WorkflowLabel, value: WorkflowLabelInput): Observable<WorkflowLabel[]> {
+    const body = this.workflowLabelParams(value).set('id', item.id).set('timestamp', item.timestamp);
+    return this.put('workflow/collaboration/labels', body).pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  deleteWorkflowLabel(id: number): Observable<WorkflowLabel[]> {
+    return this.delete('workflow/collaboration/labels', {id}).pipe(
+      map(result => this.workflowLabelData(result))
+    );
+  }
+
+  private workflowLabelParams(value: WorkflowLabelInput): HttpParams {
+    let body = new HttpParams().set('label', value.label.trim()).set('hint', value.hint || '');
+    if (value.color) body = body.set('color', value.color);
+    return body;
+  }
+
+  private workflowLabelData(result: any): WorkflowLabel[] {
+    const response = result?.response;
+    if (response?.status !== 0 || !Array.isArray(response.data)) {
+      throw new Error(response?.errorMessage || response?.dataAsError || 'Invalid workflow labels response');
+    }
+    return response.data;
   }
 
   getWorkflowProfiles(): Observable<any> {

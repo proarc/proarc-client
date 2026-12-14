@@ -1,0 +1,40 @@
+<div class="labels" [attr.aria-busy]="loading || saving">
+  @for (label of labels; track label.id) {
+    <span class="app-wf-lbl" [style.background-color]="background(label)" [style.color]="foreground(label)" [title]="label.hint || label.label">
+      {{ label.label }}
+      @if (canManage) {
+        <button type="button" class="remove-label" (click)="change(label, false)" [disabled]="loading || saving || !!loadError"
+          [attr.aria-label]="('workflowLabels.removeFromJob' | translate) + ': ' + label.label" [title]="'workflowLabels.removeFromJob' | translate">×</button>
+      }
+    </span>
+  }
+  @if (loading || saving) {
+    <span class="status" role="status">{{ (saving ? 'workflowLabels.saving' : 'workflowLabels.loading') | translate }}</span>
+  }
+  @if (canManage) {
+    <button type="button" class="app-wf-lbl-add" [matMenuTriggerFor]="labelMenu" (menuOpened)="loadCatalog()"
+      [disabled]="loading || saving || creating || !!loadError" [title]="'workflowLabels.selectForJob' | translate">{{ 'workflowLabels.selectForJob' | translate }}</button>
+    <mat-menu #labelMenu="matMenu">
+      @if (catalogLoading) {
+        <button mat-menu-item disabled>{{ 'workflowLabels.loading' | translate }}</button>
+      } @else if (catalogError) {
+        <div class="menu-error" role="alert">{{ catalogError }}</div>
+        <button mat-menu-item (click)="$event.stopPropagation(); loadCatalog()">{{ 'workflowLabels.refresh' | translate }}</button>
+      } @else {
+        @for (label of availableLabels; track label.id) {
+          <button mat-menu-item (click)="change(label, true)" [disabled]="saving" [title]="label.hint || label.label">
+            <span class="app-wf-lbl" [style.background-color]="background(label)" [style.color]="foreground(label)">{{ label.label }}</span>
+          </button>
+        } @empty {
+          <button mat-menu-item disabled>{{ (catalog.length ? 'workflowLabels.allAssigned' : 'workflowLabels.empty') | translate }}</button>
+        }
+        <button mat-menu-item class="create-label" (click)="createLabel()" [disabled]="loading || saving || creating || !!loadError">+ {{ 'workflowLabels.add' | translate }}</button>
+      }
+    </mat-menu>
+  }
+  @if (loadError) {
+    <span class="label-error" role="alert">{{ loadError }}</span>
+    <button type="button" class="app-wf-lbl-add" (click)="load()">{{ 'workflowLabels.refresh' | translate }}</button>
+  }
+  @if (saveError) { <span class="label-error" role="alert">{{ saveError }}</span> }
+</div>

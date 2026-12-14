@@ -17,11 +17,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { ProtectedResourcePipe } from '../../../shared/protected-resource.pipe';
+import { WorkflowJobLabelsComponent } from './workflow-job-labels.component';
 
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+    MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })

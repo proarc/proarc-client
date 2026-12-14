@@ -66,10 +66,8 @@
                 </select></div>
         </div>
         <div>
-            <div class="app-wf-k">Labely</div>
-            <div class="app-wf-v" id="itemLabels"><span class="app-wf-lbl" style="background:#c0392b">spěchá</span><span class="app-wf-lbl"
-                    style="background:#7b3fa0">destruktivní</span><button class="app-wf-lbl-add" id="addLbl"
-                    title="Přidat štítek">+ štítek</button></div>
+            <div class="app-wf-k">{{ 'workflowLabels.title' | translate }}</div>
+            <div class="app-wf-v" id="itemLabels"><app-workflow-job-labels [jobId]="job.id"></app-workflow-job-labels></div>
         </div>
     </div>
 </div>

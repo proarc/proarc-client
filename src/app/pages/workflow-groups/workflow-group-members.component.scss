@@ -1,0 +1,96 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 16px 20px;
+  overflow: auto;
+  border: 1px solid #8884;
+  border-radius: 8px;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button { font: inherit; letter-spacing: inherit; }
+mat-form-field {
+  --mat-form-field-container-text-font: inherit;
+  --mat-form-field-container-text-size: var(--workflow-text-size, 14px);
+  --mat-form-field-container-text-weight: 400;
+  --mat-form-field-outlined-label-text-font: inherit;
+  --mat-form-field-outlined-label-text-size: var(--workflow-text-size, 14px);
+  --mat-form-field-filled-label-text-font: inherit;
+  --mat-form-field-filled-label-text-size: var(--workflow-text-size, 14px);
+  --mat-select-trigger-text-font: inherit;
+  --mat-select-trigger-text-size: var(--workflow-text-size, 14px);
+  --mat-select-trigger-text-weight: 400;
+}
+
+.members-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--workflow-heading-size, 16px);
+    font-weight: var(--workflow-heading-weight, 600);
+    overflow-wrap: anywhere;
+  }
+  > mat-icon { flex-shrink: 0; opacity: .65; }
+}
+
+.member-count {
+  border-radius: 12px;
+  padding: 2px 9px;
+  background: #8882;
+  font: inherit;
+}
+
+.member-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 860px;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: #8881;
+
+  mat-form-field { width: 300px; max-width: 100%; }
+}
+
+.available-empty { flex-basis: 100%; opacity: .7; }
+.member-list { list-style: none; padding: 0; margin: 12px 0 0; max-width: 860px; }
+.member-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #8883;
+  &:last-child { border-bottom: 0; }
+  button { flex-shrink: 0; }
+}
+.member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #8882;
+  mat-icon { opacity: .6; font-size: 20px; width: 20px; height: 20px; }
+}
+.member-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.members-empty { padding: 20px 12px; margin: 0; opacity: .7; }
+
+@media (max-width: 600px) {
+  :host { padding: 12px; }
+  .member-form mat-form-field { width: 100%; }
+  .member-list li { flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+  .member-list button { margin-left: 40px; }
+}

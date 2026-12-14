@@ -1,0 +1,26 @@
+<h1 mat-dialog-title>{{ (item ? 'workflowGroups.edit' : 'workflowGroups.add') | translate }}</h1>
+<form #form="ngForm" (ngSubmit)="save(form)">
+  @if (saving) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+  <div mat-dialog-content>
+    <div class="fields">
+      @if (error) { <p role="alert">{{ error }}</p> }
+      <mat-form-field [appearance]="settings.appearance">
+        <mat-label>{{ 'workflowGroups.name' | translate }}</mat-label>
+        <input matInput name="label" [(ngModel)]="label" required maxlength="2000" [disabled]="saving" cdkFocusInitial>
+        <mat-error>{{ 'workflowGroups.nameRequired' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field [appearance]="settings.appearance">
+        <mat-label>{{ 'workflowGroups.hint' | translate }}</mat-label>
+        <textarea matInput name="hint" [(ngModel)]="hint" rows="3" [disabled]="saving"></textarea>
+      </mat-form-field>
+      <mat-form-field [appearance]="settings.appearance">
+        <mat-label>{{ 'workflowGroups.note' | translate }}</mat-label>
+        <textarea matInput name="note" [(ngModel)]="note" rows="3" [disabled]="saving"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+  <div mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving">{{ 'button.cancel' | translate }}</button>
+    <button mat-flat-button type="submit" [disabled]="saving || form.invalid || !label.trim()">{{ 'button.save' | translate }}</button>
+  </div>
+</form>

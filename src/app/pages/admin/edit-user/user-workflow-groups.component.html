@@ -1,0 +1,21 @@
+@if (loading) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+} @else if (failed) {
+  <p role="alert">{{ 'workflowGroups.loadFailed' | translate }}</p>
+  <button mat-stroked-button (click)="load()">{{ 'workflowGroups.refresh' | translate }}</button>
+} @else if (groups.length === 0) {
+  <p class="empty">{{ 'workflowGroups.userNoGroups' | translate }}</p>
+} @else {
+  <table mat-table [dataSource]="sortedGroups" matSort [matSortActive]="sort.active" [matSortDirection]="sort.direction" (matSortChange)="sortGroups($event)" [attr.aria-label]="'workflowGroups.userMembership' | translate">
+    <ng-container matColumnDef="label">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="app-label">{{ 'workflowGroups.name' | translate }}</th>
+      <td mat-cell *matCellDef="let group">{{ group.label }}</td>
+    </ng-container>
+    <ng-container matColumnDef="hint">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="app-label">{{ 'workflowGroups.hint' | translate }}</th>
+      <td mat-cell *matCellDef="let group">{{ group.hint }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+}

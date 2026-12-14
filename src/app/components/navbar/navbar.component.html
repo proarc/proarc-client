@@ -41,12 +41,17 @@
       <a mat-button (click)="onCreateNewObject()">{{ "navbar.new_object" | translate }}</a>
       @if (config.showWorkflow) {
         <a mat-button [matMenuTriggerFor]="rd_menu">{{ "navbar.workflow" | translate }}</a>
-        <a mat-button [routerLink]="['/workflow2']" routerLinkActive="active">{{ "navbar.workflow" | translate }} - v2</a>
+        <a mat-button [matMenuTriggerFor]="workflow2_menu">{{ "navbar.workflow" | translate }} - v2</a>
       }
       <mat-menu #rd_menu="matMenu">
         <button [routerLink]="['/workflow/jobs']" routerLinkActive="active" mat-menu-item>{{ "navbar.jobs" | translate }}</button>
         <button [routerLink]="['/workflow/tasks']" routerLinkActive="active" mat-menu-item>{{ "navbar.tasks" | translate }}</button>
         <button [routerLink]="['/workflow/my_tasks']" routerLinkActive="active" mat-menu-item>{{ "navbar.my_tasks" | translate }}</button>
+      </mat-menu>
+      <mat-menu #workflow2_menu="matMenu">
+        <button [routerLink]="['/workflow2']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" mat-menu-item>{{ 'navbar.jobs' | translate }}</button>
+        <button [routerLink]="['/workflow2/groups']" routerLinkActive="active" mat-menu-item>{{ 'workflowGroups.title' | translate }}</button>
+        <button [routerLink]="['/workflow2/labels']" routerLinkActive="active" mat-menu-item>{{ 'workflowLabels.title' | translate }}</button>
       </mat-menu>
     }
   </div>
