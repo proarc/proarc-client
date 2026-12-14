@@ -4,6 +4,6 @@ export const versionInfo = (() => {
   //   return require('../git-version.json');
   // } catch {
   // In dev the file might not exist:
-  return { tag: 'v2.4.16', hash: 'prod', date: '2026-12-03' };
+  return { tag: 'v2.4.17', hash: 'prod', date: '2026-12-14' };
   // }
 })();
