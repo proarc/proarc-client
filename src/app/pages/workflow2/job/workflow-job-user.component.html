@@ -1,0 +1,18 @@
+<select class="app-wf-prio-sel" [(ngModel)]="selectedUserId" (ngModelChange)="change($event)"
+  [disabled]="!canManage || loading || saving || loadFailed"
+  [attr.aria-label]="'workflowUsers.assignedUser' | translate" [attr.aria-busy]="loading || saving">
+  <option [ngValue]="null" disabled>{{ 'workflowGroups.unassigned' | translate }}</option>
+  @if (missingUser) {
+    <option [ngValue]="ownerId" disabled>{{ 'workflowGroups.unknownUser' | translate: {id: ownerId} }}</option>
+  }
+  @for (user of users; track user.userId) {
+    <option [ngValue]="user.userId">{{ userLabel(user) }}</option>
+  }
+</select>
+@if (loading) { <span class="message" role="status">{{ 'workflowLabels.loading' | translate }}</span> }
+@if (saving) { <span class="message" role="status">{{ 'workflowLabels.saving' | translate }}</span> }
+@if (loadFailed) {
+  <span class="message" role="alert">{{ 'workflowUsers.loadFailed' | translate }}</span>
+  <button type="button" class="app-wf-btn" (click)="load()">{{ 'workflowGroups.refresh' | translate }}</button>
+}
+@if (saveFailed) { <span class="message" role="alert">{{ 'workflowUsers.assignmentFailed' | translate }}</span> }

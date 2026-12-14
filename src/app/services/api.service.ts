@@ -1351,6 +1351,36 @@ export class ApiService {
     return this.get('workflow/collaboration/groups').pipe(map(result => this.workflowGroupData<WorkflowGroup>(result)));
   }
 
+  setWorkflowJobGroup(job: WorkFlow, groupId: number | null): Observable<WorkFlow> {
+    const timestamp = job.timestamp instanceof Date ? job.timestamp.getTime() : Number(job.timestamp);
+    const params = new HttpParams().set('jobId', job.id).set('timestamp', timestamp);
+    const request = groupId === null
+      ? this.delete('workflow/collaboration/jobs/group', {jobId: job.id, timestamp})
+      : this.put('workflow/collaboration/jobs/group', params.set('groupId', groupId));
+    return request.pipe(map(result => {
+      const saved = this.workflowGroupData<WorkFlow>(result)[0];
+      if (!saved || saved.id !== job.id || saved.timestamp == null) {
+        throw new Error('Invalid workflow job group response');
+      }
+      return saved;
+    }));
+  }
+
+  setWorkflowJobUser(job: WorkFlow, userId: number): Observable<WorkFlow> {
+    const timestamp = job.timestamp instanceof Date ? job.timestamp.getTime() : Number(job.timestamp);
+    let params = new HttpParams().set('id', job.id).set('ownerId', userId).set('timestamp', timestamp);
+    for (const key of ['label', 'note', 'financed', 'parentId', 'priority', 'state'] as const) {
+      if (job[key] != null) params = params.set(key, job[key]);
+    }
+    return this.put('workflow', params).pipe(map(result => {
+      const saved = this.workflowGroupData<WorkFlow>(result)[0];
+      if (!saved || saved.id !== job.id || saved.timestamp == null || saved.ownerId !== userId) {
+        throw new Error('Invalid workflow job user response');
+      }
+      return saved;
+    }));
+  }
+
   getUserWorkflowGroups(userId: number): Observable<WorkflowGroup[]> {
     return this.get('workflow/collaboration/groups', {userId}).pipe(
       map(result => this.workflowGroupData<WorkflowGroup>(result)));

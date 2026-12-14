@@ -49,21 +49,12 @@
                 </select></div>
         </div>
         <div>
-            <div class="app-wf-k">Přiřazená skupina</div>
-            <div class="app-wf-v"><select class="app-wf-prio-sel" title="Změnit může uživatel s vyšším oprávněním">
-                    <option>Kurátoři DK</option>
-                    <option>Katalogizátoři</option>
-                    <option>Zpracovatelé</option>
-                    <option>Administrátoři</option>
-                </select></div>
+            <div class="app-wf-k">{{ 'workflowGroups.assignedGroup' | translate }}</div>
+            <div class="app-wf-v"><app-workflow-job-group [job]="job" (assigned)="groupAssigned($event)"></app-workflow-job-group></div>
         </div>
         <div>
-            <div class="app-wf-k">Přiřazený uživatel</div>
-            <div class="app-wf-v"><select class="app-wf-prio-sel" title="Změnit může uživatel s vyšším oprávněním">
-                    <option>Lucie Benešová</option>
-                    <option>Petr Kovář</option>
-                    <option>— nepřiřazeno —</option>
-                </select></div>
+            <div class="app-wf-k">{{ 'workflowUsers.assignedUser' | translate }}</div>
+            <div class="app-wf-v"><app-workflow-job-user [job]="job" (assigned)="userAssigned($event)"></app-workflow-job-user></div>
         </div>
         <div>
             <div class="app-wf-k">{{ 'workflowLabels.title' | translate }}</div>

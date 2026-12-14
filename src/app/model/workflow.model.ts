@@ -16,6 +16,7 @@ export interface WorkFlowMaterial {
 }
 
 export class WorkFlow {
+  groupId?: number | null;
   barcode: string;
   created: Date;
   field001: string;

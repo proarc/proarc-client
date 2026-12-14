@@ -1,5 +1,14 @@
 {
+  "workflowUsers": {
+    "assignedUser": "Assigned user",
+    "loadFailed": "Could not load users.",
+    "assignmentFailed": "Could not save the user assignment. Please try again."
+  },
   "workflowGroups": {
+  "assignedGroup": "Assigned group",
+  "unassigned": "-- Unassigned --",
+  "unknownGroup": "Group #{{id}}",
+  "assignmentFailed": "Could not save the group assignment. Please try again.",
   "userMembership": "WF group membership",
   "userNoGroups": "This user does not belong to any workflow groups.",
   "title": "User groups",

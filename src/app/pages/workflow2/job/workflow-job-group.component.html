@@ -1,0 +1,18 @@
+<select class="app-wf-prio-sel" [(ngModel)]="selectedGroupId" (ngModelChange)="change($event)"
+  [disabled]="!canManage || loading || saving || loadFailed"
+  [attr.aria-label]="'workflowGroups.assignedGroup' | translate" [attr.aria-busy]="loading || saving">
+  <option [ngValue]="null">{{ 'workflowGroups.unassigned' | translate }}</option>
+  @if (missingGroup) {
+    <option [ngValue]="groupId" disabled>{{ 'workflowGroups.unknownGroup' | translate: {id: groupId} }}</option>
+  }
+  @for (group of groups; track group.id) {
+    <option [ngValue]="group.id">{{ group.label }}</option>
+  }
+</select>
+@if (loading) { <span class="message" role="status">{{ 'workflowLabels.loading' | translate }}</span> }
+@if (saving) { <span class="message" role="status">{{ 'workflowLabels.saving' | translate }}</span> }
+@if (loadFailed) {
+  <span class="message" role="alert">{{ 'workflowGroups.loadFailed' | translate }}</span>
+  <button type="button" class="app-wf-btn" (click)="load()">{{ 'workflowGroups.refresh' | translate }}</button>
+}
+@if (saveFailed) { <span class="message" role="alert">{{ 'workflowGroups.assignmentFailed' | translate }}</span> }

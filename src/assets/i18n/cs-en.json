@@ -1,5 +1,14 @@
 {
+  "workflowUsers": {
+    "assignedUser": "Přiřazený uživatel",
+    "loadFailed": "Uživatele se nepodařilo načíst.",
+    "assignmentFailed": "Přiřazení uživatele se nepodařilo uložit. Zkuste to znovu."
+  },
   "workflowGroups": {
+  "assignedGroup": "Přiřazená skupina",
+  "unassigned": "-- Nepřiřazeno --",
+  "unknownGroup": "Skupina #{{id}}",
+  "assignmentFailed": "Přiřazení skupiny se nepodařilo uložit. Zkuste to znovu.",
   "userMembership": "Je součástí WF skupin",
   "userNoGroups": "Uživatel není součástí žádné workflow skupiny.",
   "title": "Uživatelské skupiny",

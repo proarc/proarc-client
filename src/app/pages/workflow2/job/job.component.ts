@@ -18,11 +18,13 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { ProtectedResourcePipe } from '../../../shared/protected-resource.pipe';
 import { WorkflowJobLabelsComponent } from './workflow-job-labels.component';
+import { WorkflowJobGroupComponent } from './workflow-job-group.component';
+import { WorkflowJobUserComponent } from './workflow-job-user.component';
 
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent],
+    MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })
@@ -94,6 +96,17 @@ export class JobComponent {
       this.physicalDocument = this.materials.find(m => m.type === 'PHYSICAL_DOCUMENT');
       this.hasMetadata = !!this.physicalDocument;
     });
+  }
+
+  groupAssigned(saved: WorkFlow): void {
+    this.job.groupId = saved.groupId ?? null;
+    this.job.timestamp = saved.timestamp;
+  }
+
+  userAssigned(saved: WorkFlow): void {
+    this.job.ownerId = saved.ownerId;
+    this.job.ownerName = saved.ownerName;
+    this.job.timestamp = saved.timestamp;
   }
 
   getTasks() {
