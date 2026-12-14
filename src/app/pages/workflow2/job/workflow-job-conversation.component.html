@@ -1,0 +1,47 @@
+<section class="conversation" aria-labelledby="conversation-title">
+  <header>
+    <h2 id="conversation-title">{{ 'workflowConversation.title' | translate }}</h2>
+    <button type="button" class="app-wf-btn" (click)="load()" [disabled]="loading || saving">
+      {{ 'workflowConversation.refresh' | translate }}
+    </button>
+  </header>
+  @if (loading) {
+    <p role="status">{{ 'workflowConversation.loading' | translate }}</p>
+  }
+  @if (loadFailed) {
+    <p role="alert">{{ 'workflowConversation.loadFailed' | translate }}</p>
+  }
+  <div class="messages" [attr.aria-busy]="loading">
+    @for (message of messages; track message.id) {
+      <article [class.own]="message.userId === auth.user?.userId">
+        <div class="meta">
+          @if (message.userId !== auth.user?.userId) {
+            <strong>{{ author(message.userId) }}</strong>
+          }
+          <time>{{ message.created | date : 'dd.MM.yyyy HH:mm' }}</time>
+        </div>
+        <p>{{ message.comment }}</p>
+      </article>
+    } @empty {
+      @if (!loading && !loadFailed) {
+        <p class="empty">{{ 'workflowConversation.empty' | translate }}</p>
+      }
+    }
+  </div>
+  @if (auth.user) {
+    <form (ngSubmit)="send()">
+      <label for="conversation-comment">{{ 'workflowConversation.comment' | translate }}</label>
+      <textarea id="conversation-comment" name="comment" rows="3" [(ngModel)]="draft"
+        [disabled]="saving" [placeholder]="'workflowConversation.placeholder' | translate"></textarea>
+      @if (saveFailed) {
+        <p role="alert">{{ 'workflowConversation.saveFailed' | translate }}</p>
+      }
+      <div class="actions">
+        <button type="submit" class="app-wf-btn app-wf-primary"
+          [disabled]="loading || saving || loadFailed || !draft.trim()">
+          {{ (saving ? 'workflowConversation.sending' : 'workflowConversation.send') | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

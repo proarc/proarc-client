@@ -1,3 +1,4 @@
+import { WorkflowJobConversationComponent } from './workflow-job-conversation.component';
 import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -24,7 +25,7 @@ import { WorkflowJobUserComponent } from './workflow-job-user.component';
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent],
+    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })

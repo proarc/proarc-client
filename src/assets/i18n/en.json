@@ -4187,5 +4187,17 @@
     "value": "Value",
     "add": "Add",
     "remove": "Remove"
+  },
+  "workflowConversation": {
+    "title": "Job conversation",
+    "refresh": "Refresh",
+    "loading": "Loading conversation…",
+    "loadFailed": "The conversation could not be loaded. Please try refreshing it.",
+    "empty": "There are no messages for this job yet.",
+    "comment": "New message",
+    "placeholder": "Write a message about this job…",
+    "saveFailed": "The message could not be sent. Your text has been kept; please try again.",
+    "sending": "Sending…",
+    "send": "Send message"
   }
 }

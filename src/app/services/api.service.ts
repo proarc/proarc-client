@@ -1,3 +1,4 @@
+import { WorkflowConversation } from '../model/workflow-conversation.model';
 import { PackageExportResult } from '../model/export-statistic.model';
 import { ArticleExportResult } from '../model/article-export.model';
 import { ExportFilters, ExportOptions, ExportStatistic } from '../model/export-statistic.model';
@@ -1345,6 +1346,28 @@ export class ApiService {
 
   getWorkflow(params: string): Observable<any> {
     return this.get('workflow' + params);
+  }
+
+  getWorkflowConversation(jobId: number): Observable<WorkflowConversation[]> {
+    return this.get('workflow/collaboration/conversation', {jobId}).pipe(
+      map(result => this.workflowConversationData(result)));
+  }
+
+  addWorkflowComment(jobId: number, comment: string): Observable<WorkflowConversation> {
+    const body = new HttpParams().set('jobId', jobId).set('comment', comment.trim());
+    return this.post('workflow/collaboration/conversation', body).pipe(map(result => {
+      const message = this.workflowConversationData(result)[0];
+      if (!message || message.jobId !== jobId) throw new Error('Invalid workflow conversation response');
+      return message;
+    }));
+  }
+
+  private workflowConversationData(result: any): WorkflowConversation[] {
+    const response = result?.response;
+    if (response?.status !== 0 || !Array.isArray(response.data)) {
+      throw new Error(response?.errorMessage || response?.dataAsError || 'Invalid workflow conversation response');
+    }
+    return response.data;
   }
 
   getWorkflowGroups(): Observable<WorkflowGroup[]> {
