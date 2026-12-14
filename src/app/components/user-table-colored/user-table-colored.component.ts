@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, ElementRef, input, output, QueryList, ViewChild, ViewChildren, ViewContainerRef } from '@angular/core';
+import { Component, effect, ElementRef, input, output, QueryList, signal, ViewChild, ViewChildren, ViewContainerRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,6 +26,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { ColumnsSettingsDialogComponent } from '../../dialogs/columns-settings-dialog/columns-settings-dialog.component';
 import { TableItem } from '../../model/table-item.model';
 import { RouterModule } from '@angular/router';
+import { ColorsSettingsDialogComponent } from '../../dialogs/colors-settings-dialog/colors-settings-dialog.component';
+import { trigger, state, style, transition, animate } from '@angular/animations';
+import { TreeWorkFlow } from '../../model/workflow.model';
+import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-user-table-colored',
@@ -35,7 +39,16 @@ import { RouterModule } from '@angular/router';
     CdkDropList, CdkDrag, MatMenuModule, MatPaginatorModule,
     MatTableModule, MatSortModule, ResizecolDirective],
   templateUrl: './user-table-colored.component.html',
-  styleUrl: './user-table-colored.component.scss'
+  styleUrl: './user-table-colored.component.scss',
+  // -- table to expand --
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({ height: '0px', minHeight: '0' })),
+      state('expanded', style({ height: '*' })),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
+  // -- table to expand --
 })
 export class UserTableColoredComponent {
 
@@ -44,6 +57,7 @@ export class UserTableColoredComponent {
 
   colsSettingsName = input<string>();
   withFilters = input<boolean>();
+  withHeader = input<boolean>(true);
   actions = input<any[]>([]);
   items = input<any[]>();
   dateTimeZone = input<string | undefined>('+0000');
@@ -87,8 +101,10 @@ export class UserTableColoredComponent {
 
   progressMap = input<{[key: string]: string}>({});
 
+  expandedElement: any[];
 
   constructor(
+    private api: ApiService,
     private translator: TranslateService,
     private dialog: MatDialog,
     public settings: UserSettings,
@@ -170,6 +186,20 @@ export class UserTableColoredComponent {
         this.initColumns(this.colsSettingsName());
       }
     });
+  }
+
+  setColors() {
+    const dialogRef = this.dialog.open(ColorsSettingsDialogComponent, {
+      id: 'ColorsSettingsDialogComponent',
+      //width: '900px',
+      panelClass: ['app-form-view-' + this.settings.appearance]
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.table.renderRows();
+      }
+    });
+    
   }
 
   scrollToLastClicked(item: TableItem) {
@@ -265,7 +295,8 @@ export class UserTableColoredComponent {
       // stop on dblclick
       return;
     }
-    this.selectItem.emit({ item, event, idx })
+    // this.selectItem.emit({ item, event, idx })
+    this.expandItem(item)
   }
 
   onOpenItem(item: TableItem, event: MouseEvent) {
@@ -321,6 +352,108 @@ export class UserTableColoredComponent {
   columnLink(field: string, value: string) {
     this.onColumnLink.emit({ field, value });
   }
+
+  rowColor(item: any): {color: string, bgcolor: string} {
+    
+    let ret = {color: '', bgcolor: ''};
+    const cols: string[] = this.settings[this.colsSettingsName()].map((c:any) => c.field);
+
+    this.settings.colorsConfig.filter(cc => cc.scope === 'row').forEach(cc => {
+      cols.forEach(c => {
+        //const fc = this.cellColor('row', item, c);
+        const fc = this.getColor(item, c, cc);
+        if (fc.color !== '') {
+          ret.color = fc.color;
+        }
+        if (fc.bgcolor !== '') {
+          ret.bgcolor = fc.bgcolor;
+        }
+      })
+    });
+    
+    return ret
+  }
+
+  cellColor(scope: string, item: any, field: string): {color: string, bgcolor: string} {
+    let ret = {color: '', bgcolor: ''};
+    this.settings.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
+      ret = this.getColor(item, field, cc);
+    })
+    return ret
+  }
+
+  getColor(item: any, field: string, cc: { field: string, color: string, bgcolor: string, operator: string, scope: string, value: string }) {
+    let ret = {color: '', bgcolor: ''};
+      switch(cc.operator) {
+        case 'exists': 
+          ret = {color: cc.color, bgcolor: cc.bgcolor};
+          break;
+        case 'equals': 
+          if (item[field]+'' === cc.value) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        case 'contains': 
+          if (item[field]?.includes(cc.value)) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        case 'greater': 
+          if (parseInt(item[field]) > parseInt(cc.value)) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        case 'smaller': 
+          if (parseInt(item[field]) < parseInt(cc.value)) {
+            ret = {color: cc.color, bgcolor: cc.bgcolor};
+          }
+          break;
+        default:
+      }
+    return ret
+  }
+
+  expandItem(item: any) {
+    // this.items().forEach((i: any) => {i.expanded = false})
+    item.expanded = !item.expanded;
+    this.expandedElement = this.expandedElement === item ? null : item;
+    
+    if (!item.childrenLoaded)
+    this.getWorkFlowItems(item);
+      
+  }
+
+  getWorkFlowItems(treeItem: TreeWorkFlow) {
+      let params = '?parentId=' + treeItem.id;
+      // params += '&_sortBy=' + (this.sortAsc ? '' : '-') + this.sortField;
+
+      treeItem.children = [];
+      treeItem.loadingChildren = true;
+  
+      this.api.getWorkflow(params).subscribe((resp: any) => {
+        if (resp['response'].errors) {
+          this.ui.showErrorDialogFromObject(resp['response'].errors);
+          return;
+        }
+        
+        treeItem.childrenLoaded = true;
+        treeItem.loadingChildren = false;
+  
+        const children = resp.response.data;
+        treeItem.anyChild = children.length > 0;
+        const treeChildren: TreeWorkFlow[] = children.map((c: any) => {
+          const ti: TreeWorkFlow = <TreeWorkFlow>c;
+          ti.level = treeItem.level + 1;
+          ti.expandable = true;
+          ti.parentId = treeItem.id;
+          ti.path = treeItem.path ? (treeItem.path + '/' + c.pid) : (treeItem.pid + '/' + c.pid);
+          return ti;
+        });
+  
+        treeItem.children = children;
+       
+      });
+    }
 
 
   // batchProgress(batch_id: string): string {

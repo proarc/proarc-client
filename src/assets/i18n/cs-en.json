@@ -2771,6 +2771,7 @@
     "title": "Záměry",
     "task": "Úkol",
     "job": "Záměr",
+    "job_detail": "Detail záměru",
     "create_new": "Vytvořit nový záměr",
     "create_new_subjob": "Podzáměr",
     "create_new_object": "Vytvořit nový objekt",
@@ -3105,7 +3106,8 @@
       "label": "Vzhled formuláře",
       "highlightFormBorders": "Zvýraznit ohraničení formuláře",
       "borderformField": "Ohraničit pole formuláře"
-    }
+    },
+    "no-results": "Nebyly nalezeny žádné záznamy"
   },
   "button": {
     "retryBagit": "Znovu vytvořit BagIt",
@@ -4122,5 +4124,28 @@
     "noHistory": "Pro vybraný disk zatím nejsou dostupná měření. / No measurements available for the selected disk yet.",
     "historyHelp": "Obsazenost odpovídá poslednímu dni období. Přírůstky jsou součtem denních změn a mohou být záporné. Chybějící měření tvoří mezery; týdny začínají v pondělí. První a probíhající období mohou být neúplná. / Occupancy uses the last day of each period. Growth sums daily changes and may be negative. Missing measurements leave gaps; weeks start on Monday. The first and current periods may be incomplete.",
     "table": "Zobrazit hodnoty v tabulce / Show values in a table"
+  },
+  "colorsConfig": {
+    "title": "Konfigurace barev",
+    "legend": "Seznam podmínek",
+    "field": "Pole pro aplikace",
+    "color": "Barva textu",
+    "bgcolor": "Barva pozadí",
+    "operator": {
+      "title": "Podmínka",
+      "exists": "Ma hodnotu",
+      "equals": "Hodnota je přesně",
+      "contains": "Hodnota obsahuje",
+      "greater": "Hodnota je větší než",
+      "smaller": "Hodnota je menší než"
+    },
+    "scope": {
+      "title": "Oblast",
+      "row": "celý řádek",
+      "cell": "buňka"
+    },
+    "value": "Hodnota",
+    "add": "Přidat",
+    "remove": "Odstranit"
   }
 }

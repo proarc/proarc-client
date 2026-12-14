@@ -37,6 +37,9 @@ export class WorkFlow {
   signature: string;
   state: string;
   taskDate: Date
+  nextTaskId: string;
+  nextTaskHint: string;
+  nextTaskLabel: string;
   taskHint: string;
   taskLabel: string;
   taskName: string;
@@ -55,10 +58,36 @@ export class WorkFlow {
   expanded: boolean;
   childrenLoaded: boolean;
   hasChildren: boolean;
+  loadingChildren: boolean;
+  anyChild: boolean;
+  children: WorkFlow[];
   hidden: boolean;
 }
 
+export interface Task {
+  closed: boolean;
+  created: Date;
+  id: number;
+  jobId: number;
+  jobLabel: string;
+  modified: Date;
+  order: number;
+  ownerId: number;
+  ownerName: string;
+  priority: number;
+  profileHint: string;
+  profileLabel: string;
+  profileName: string;
+  note: string;
+  signature: string;
+  barcode: string;
+  state: string;
+  timestamp: number;
 
+  parameters?: any;
+
+  selected: boolean;
+}
 
 export interface TreeWorkFlow extends WorkFlow {
   path?: string;
@@ -67,6 +96,9 @@ export interface TreeWorkFlow extends WorkFlow {
   expandable: boolean;
   expanded: boolean;
   childrenLoaded: boolean;
+  loadingChildren: boolean;
+  anyChild: boolean;
+  children: TreeWorkFlow[];
   hidden: boolean;
 }
 

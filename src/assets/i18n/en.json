@@ -2738,6 +2738,7 @@
     "title": "Jobs",
     "task": "Task",
     "job": "Job",
+    "job_detail": "Job detail",
     "create_new": "Create new job",
     "create_new_subjob": "Subjob",
     "create_new_object": "Create new object",
@@ -3074,7 +3075,8 @@
       "label": "Vzhled formuláře",
       "highlightFormBorders": "Highlight form borders",
       "borderformField": "Border a form field"
-    }
+    },
+    "no-results": "No records found"
   },
   "button": {
     "retryBagit": "Recreate BagIt package",
@@ -4095,5 +4097,28 @@
     "noHistory": "No measurements available for the selected disk yet.",
     "historyHelp": "Occupancy uses the last day of each period. Growth sums daily changes and may be negative. Missing measurements leave gaps; weeks start on Monday. The first and current periods may be incomplete.",
     "table": "Show values in a table"
+  },
+  "colorsConfig": {
+    "title": "Colors configuration",
+    "legend": "Conditions",
+    "field": "Field",
+    "color": "Text color",
+    "bgcolor": "Background color",
+    "operator": {
+      "title": "Condotion",
+      "exists": "Exists",
+      "equals": "Value is equals",
+      "contains": "Value contains",
+      "greater": "Value is greater than",
+      "smaller": "Value is smaller than"
+    },
+    "scope": {
+      "title": "Scope",
+      "row": "row",
+      "cell": "cell"
+    },
+    "value": "Value",
+    "add": "Add",
+    "remove": "Remove"
   }
 }
