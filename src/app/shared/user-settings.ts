@@ -450,10 +450,10 @@ public adminColumnsDefault = [
         }
         const keys = Object.keys(o);
         keys.forEach(k => {
-        //if (k !== 'colorsConfig') {
-        this.settings[k] = o[k];
-        //}
-          });
+          //if (k !== 'colorsConfig') {
+          this.settings[k] = o[k];
+          //}
+        });
     }
 
   save(showInfo?: boolean) {
