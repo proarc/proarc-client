@@ -50,3 +50,36 @@
     }
   }
 }
+.app-profile-icon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  margin-right: 4px;
+
+  mat-icon {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    font-size: 24px;
+    line-height: 24px;
+    text-align: center;
+  }
+
+  .app-notification-icon {
+    font-size: 16px;
+    border-radius: 50%;
+    background: #c62828;
+    color: #fff;
+    animation: app-notification-blink 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes app-notification-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-profile-icon .app-notification-icon { animation: none; }
+}

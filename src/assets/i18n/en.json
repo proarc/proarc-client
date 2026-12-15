@@ -4199,5 +4199,19 @@
     "saveFailed": "The message could not be sent. Your text has been kept; please try again.",
     "sending": "Sending…",
     "send": "Send message"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "refresh": "Refresh",
+    "empty": "You have no notifications.",
+    "unread": "Unread",
+    "read": "Read",
+    "markRead": "Mark as read",
+    "markingRead": "Marking…",
+    "openJob": "Open job",
+    "loadFailed": "Notifications could not be loaded. Please try refreshing.",
+    "readFailed": "The notification could not be marked as read. Please try again.",
+    "profileUnread": "Profile – unread notifications: {{count}}",
+    "profileMenu": "Profile menu"
   }
 }

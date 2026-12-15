@@ -1,3 +1,4 @@
+import { AppNotification } from '../model/notification.model';
 import { WorkflowConversation } from '../model/workflow-conversation.model';
 import { PackageExportResult } from '../model/export-statistic.model';
 import { ArticleExportResult } from '../model/article-export.model';
@@ -1346,6 +1347,34 @@ export class ApiService {
 
   getWorkflow(params: string): Observable<any> {
     return this.get('workflow' + params);
+  }
+
+  getNotifications(): Observable<AppNotification[]> {
+    return this.get('notification').pipe(map(result => this.notificationData<AppNotification>(result)));
+  }
+
+  getUnreadNotificationCount(): Observable<number> {
+    return this.get('notification/unread').pipe(map(result => {
+      const count = this.notificationData<number>(result)[0];
+      if (!Number.isInteger(count) || count < 0) throw new Error('Invalid notification count');
+      return count;
+    }));
+  }
+
+  markNotificationRead(id: number): Observable<boolean> {
+    return this.put('notification/read', new HttpParams().set('id', id)).pipe(map(result => {
+      const read = this.notificationData<boolean>(result)[0];
+      if (typeof read !== 'boolean') throw new Error('Invalid notification read response');
+      return read;
+    }));
+  }
+
+  private notificationData<T>(result: any): T[] {
+    const response = result?.response;
+    if (response?.status !== 0 || !Array.isArray(response.data)) {
+      throw new Error(response?.errorMessage || response?.dataAsError || 'Invalid notification response');
+    }
+    return response.data;
   }
 
   getWorkflowConversation(jobId: number): Observable<WorkflowConversation[]> {

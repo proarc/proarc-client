@@ -32,6 +32,7 @@ export const routes: Routes = [
             { path: 'repository/:pid', component: RepositoryComponent, canDeactivate: [ConfirmLeaveEditorGuard] },
             { path: 'kramerius/:pid', component: KrameriusComponent },
             { path: 'settings', component: SettingsComponent },
+            { path: 'notifications', loadComponent: () => import('./pages/notifications/notifications.component').then(m => m.NotificationsComponent) },
             { path: 'devices', component: DevicesComponent },
             { path: 'devices/new', component: EditDeviceComponent },
             { path: 'devices/:id', component: DeviceComponent },

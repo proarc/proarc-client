@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,8 +14,9 @@ import { AuthService } from '../../../services/auth.service';
   templateUrl: './workflow-job-conversation.component.html',
   styleUrl: './workflow-job-conversation.component.scss'
 })
-export class WorkflowJobConversationComponent implements OnChanges, OnDestroy {
+export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, AfterViewChecked {
   @Input({required: true}) jobId: number;
+  @ViewChild('messageList') private messageList: ElementRef<HTMLDivElement>;
   messages: WorkflowConversation[] = [];
   users: User[] = [];
   draft = '';
@@ -24,6 +25,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy {
   loadFailed = false;
   saveFailed = false;
   private requests = new Subscription();
+  private scrollToEnd = false;
 
   constructor(private api: ApiService, public auth: AuthService) {}
 
@@ -31,6 +33,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy {
     this.requests.unsubscribe();
     this.requests = new Subscription();
     this.messages = [];
+    this.scrollToEnd = false;
     this.users = [];
     this.draft = '';
     this.loading = this.saving = this.loadFailed = this.saveFailed = false;
@@ -44,12 +47,23 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void { this.requests.unsubscribe(); }
 
+  ngAfterViewChecked(): void {
+    if (!this.scrollToEnd || !this.messageList) return;
+    const element = this.messageList.nativeElement;
+    element.scrollTop = element.scrollHeight;
+    this.scrollToEnd = false;
+  }
+
   load(): void {
     if (this.loading || this.saving || this.jobId == null) return;
     this.loading = true;
     this.loadFailed = false;
     this.requests.add(this.api.getWorkflowConversation(this.jobId).subscribe({
-      next: messages => { this.messages = messages; this.loading = false; },
+      next: messages => {
+        this.messages = messages;
+        this.loading = false;
+        this.scrollToEnd = true;
+      },
       error: () => { this.loading = false; this.loadFailed = true; }
     }));
   }
@@ -68,6 +82,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy {
     this.requests.add(this.api.addWorkflowComment(this.jobId, comment).subscribe({
       next: message => {
         this.messages = [...this.messages, message];
+        this.scrollToEnd = true;
         this.draft = '';
         this.saving = false;
       },

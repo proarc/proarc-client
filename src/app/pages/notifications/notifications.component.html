@@ -1,0 +1,54 @@
+<div class="app-fxLayout app-column app-fill">
+  <div class="app-fxLayout app-row app-center-v app-breadcrumbsbar">
+    <div class="app-fxLayout app-row app-center-v app-inner">
+      <a routerLink="/"><mat-icon>home</mat-icon></a>
+      <span class="app-separator">/</span>
+      <span>{{ 'notifications.title' | translate }}</span>
+    </div>
+  </div>
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+  <div class="app-fxFlex app-oa-y notifications-content" [attr.aria-busy]="loading">
+    <header>
+      <h1>{{ 'notifications.title' | translate }}</h1>
+      <button mat-stroked-button (click)="load()" [disabled]="loading || readingId !== null">
+        <mat-icon>refresh</mat-icon>{{ 'notifications.refresh' | translate }}
+      </button>
+    </header>
+    @if (loadFailed) {
+      <p role="alert">{{ 'notifications.loadFailed' | translate }}</p>
+    }
+    @if (readFailed) {
+      <p role="alert">{{ 'notifications.readFailed' | translate }}</p>
+    }
+    <div class="notification-list">
+      @for (item of items; track item.id) {
+        <article [class.unread]="item.state === 'UNREAD'">
+          <div class="meta">
+            <mat-icon aria-hidden="true">{{ item.state === 'UNREAD' ? 'mark_email_unread' : 'drafts' }}</mat-icon>
+            <span>{{ (item.state === 'UNREAD' ? 'notifications.unread' : 'notifications.read') | translate }}</span>
+            <time>{{ item.timestamp | date : 'dd.MM.yyyy HH:mm' }}</time>
+          </div>
+          <p class="message">{{ item.label }}</p>
+          <div class="actions">
+            @if (item.state === 'UNREAD') {
+              <button mat-stroked-button (click)="markRead(item)" [disabled]="loading || readingId !== null">
+                {{ (readingId === item.id ? 'notifications.markingRead' : 'notifications.markRead') | translate }}
+              </button>
+            }
+            @if (item.jobId != null) {
+              <button mat-flat-button (click)="markRead(item, true)" [disabled]="loading || readingId !== null">
+                <mat-icon>open_in_new</mat-icon>{{ 'notifications.openJob' | translate }}
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (!loading && !loadFailed) {
+          <p role="status">{{ 'notifications.empty' | translate }}</p>
+        }
+      }
+    </div>
+  </div>
+</div>

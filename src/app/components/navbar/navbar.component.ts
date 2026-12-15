@@ -1,3 +1,4 @@
+import { NotificationService } from '../../services/notification.service';
 import { Component, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IsActiveMatchOptions, Router, RouterModule } from '@angular/router';
@@ -42,6 +43,7 @@ export class NavbarComponent {
   cesnetCheckPending = false;
 
   constructor(public translator: TranslateService,
+    public notifications: NotificationService,
     public auth: AuthService,
     public config: Configuration,
     private dialog: MatDialog,

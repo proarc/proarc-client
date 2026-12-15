@@ -4226,5 +4226,19 @@
     "saveFailed": "Zprávu se nepodařilo odeslat. Text zůstal zachován, zkuste odeslání znovu.",
     "sending": "Odesílání…",
     "send": "Odeslat zprávu"
+  },
+  "notifications": {
+    "title": "Notifikace",
+    "refresh": "Obnovit",
+    "empty": "Nemáte žádné notifikace.",
+    "unread": "Nepřečtená",
+    "read": "Přečtená",
+    "markRead": "Označit jako přečtené",
+    "markingRead": "Označování…",
+    "openJob": "Otevřít záměr",
+    "loadFailed": "Notifikace se nepodařilo načíst. Zkuste je obnovit.",
+    "readFailed": "Notifikaci se nepodařilo označit jako přečtenou. Zkuste to znovu.",
+    "profileUnread": "Profil – nepřečtené notifikace: {{count}}",
+    "profileMenu": "Nabídka profilu"
   }
 }

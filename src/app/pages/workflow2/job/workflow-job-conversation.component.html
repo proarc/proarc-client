@@ -11,7 +11,7 @@
   @if (loadFailed) {
     <p role="alert">{{ 'workflowConversation.loadFailed' | translate }}</p>
   }
-  <div class="messages" [attr.aria-busy]="loading">
+  <div #messageList class="messages" [attr.aria-busy]="loading">
     @for (message of messages; track message.id) {
       <article [class.own]="message.userId === auth.user?.userId">
         <div class="meta">
