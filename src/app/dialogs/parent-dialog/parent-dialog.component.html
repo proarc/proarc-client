@@ -31,7 +31,7 @@
   </div>
 
   @if (getNumOfSelected() !== 0 && state!=='loading' && isAllowed()) {
-    <div class="app-mt-4">
+    <div class="app-mb-4 app-pl-6 app-pr-6">
       {{ (data.isRepo ? 'dialog.parent.alert.infoRepo' : 'dialog.parent.alert.infoImport') | translate }}:&#160;<strong>{{ selectedDestItem.label }}&#160;({{ 'model.' + selectedDestItem.model | translate}})</strong>
     </div>
   }
