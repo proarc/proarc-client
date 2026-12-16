@@ -11,9 +11,12 @@
   @if (loadFailed) {
     <p role="alert">{{ 'workflowConversation.loadFailed' | translate }}</p>
   }
+  @if (targetMissing) {
+    <p role="status">{{ 'chat.targetMissing' | translate }}</p>
+  }
   <div #messageList class="messages" [attr.aria-busy]="loading">
     @for (message of messages; track message.id) {
-      <article [class.own]="message.userId === auth.user?.userId">
+      <article [attr.data-message-id]="message.id" [class.highlighted]="message.id === conversationId" [class.own]="message.userId === auth.user?.userId">
         <div class="meta">
           @if (message.userId !== auth.user?.userId) {
             <strong>{{ author(message.userId) }}</strong>

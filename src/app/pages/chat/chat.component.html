@@ -1,0 +1,89 @@
+<div class="chat-page">
+  <div class="app-fxLayout app-row app-center-v app-breadcrumbsbar">
+    <div class="app-fxLayout app-row app-center-v app-inner">
+      <a routerLink="/" [attr.aria-label]="'chat.home' | translate"><mat-icon>home</mat-icon></a>
+      <span class="app-separator">/</span><span>{{ 'chat.title' | translate }}</span>
+    </div>
+  </div>
+  <section class="conversation" aria-labelledby="chat-title">
+    <header>
+      <h1 id="chat-title">{{ 'chat.title' | translate }}</h1>
+      <div>
+        @if (targetId !== null) {
+          <button mat-stroked-button (click)="latest()">{{ 'chat.latest' | translate }}</button>
+        }
+        <button mat-stroked-button (click)="loadNewer()" [disabled]="busy || loadFailed">
+          <mat-icon>refresh</mat-icon>{{ 'chat.refresh' | translate }}
+        </button>
+      </div>
+    </header>
+    @if (loading) {
+      <p role="status">{{ 'chat.loading' | translate }}</p>
+    }
+    @if (loadFailed) {
+      <p role="alert">{{ 'chat.loadFailed' | translate }}
+        <button mat-button (click)="load()">{{ 'chat.retry' | translate }}</button>
+      </p>
+    }
+    @if (targetMissing) {
+      <p role="status">{{ 'chat.targetMissing' | translate }}</p>
+    }
+    <div class="history-actions">
+      @if (hasOlder) {
+        <button mat-button (click)="loadOlder()" [disabled]="busy || saving">
+          {{ (loadingOlder ? 'chat.loading' : 'chat.older') | translate }}
+        </button>
+      }
+      @if (olderFailed) {
+        <span role="alert">{{ 'chat.historyFailed' | translate }}</span>
+      }
+    </div>
+    <div #messageList class="messages" (scroll)="onScroll()" tabindex="0"
+      [attr.aria-label]="'chat.messages' | translate" [attr.aria-busy]="busy">
+      @for (message of messages; track message.id) {
+        <article [attr.data-message-id]="message.id" [class.own]="message.userId === auth.user?.userId"
+          [class.highlighted]="message.id === targetId">
+          <div class="meta">
+            @if (message.userId !== auth.user?.userId) {
+              <strong>{{ author(message.userId) }}</strong>
+            }
+            <time>{{ message.created | date : 'dd.MM.yyyy HH:mm' }}</time>
+          </div>
+          <p>{{ message.comment }}</p>
+        </article>
+      } @empty {
+        @if (!loading && !loadFailed) {
+          <p class="empty" role="status">{{ 'chat.empty' | translate }}</p>
+        }
+      }
+    </div>
+    <div class="history-actions" aria-live="polite">
+      @if (hasNewer || newerFailed) {
+        <button mat-button (click)="loadNewer()" [disabled]="busy">
+          {{ (loadingNewer ? 'chat.loading' : 'chat.newer') | translate }}
+        </button>
+      }
+      @if (newerFailed) {
+        <span role="alert">{{ 'chat.refreshFailed' | translate }}</span>
+      }
+      @if (newMessages) {
+        <button mat-flat-button (click)="latest()">{{ 'chat.newMessages' | translate }}</button>
+      }
+    </div>
+    @if (auth.user) {
+      <form (ngSubmit)="send()">
+        <label for="chat-comment">{{ 'chat.comment' | translate }}</label>
+        <textarea id="chat-comment" name="comment" rows="2" [(ngModel)]="draft"
+          [disabled]="saving" [placeholder]="'chat.placeholder' | translate"></textarea>
+        @if (saveFailed) {
+          <p role="alert">{{ 'chat.saveFailed' | translate }}</p>
+        }
+        <div class="actions">
+          <button type="submit" mat-flat-button [disabled]="loading || loadFailed || saving || !draft.trim()">
+            {{ (saving ? 'chat.sending' : 'chat.send') | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+</div>

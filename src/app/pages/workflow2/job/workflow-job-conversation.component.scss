@@ -65,3 +65,5 @@ button:disabled { opacity: .6; cursor: default; }
   .messages { padding: 12px; }
   article { max-width: 88%; }
 }
+
+.highlighted p { outline: 3px solid var(--app-color-primary); outline-offset: 3px; }

@@ -12,12 +12,43 @@
   <div class="app-fxFlex app-oa-y notifications-content" [attr.aria-busy]="loading">
     <header>
       <h1>{{ 'notifications.title' | translate }}</h1>
-      <button mat-stroked-button (click)="load()" [disabled]="loading || readingId !== null">
-        <mat-icon>refresh</mat-icon>{{ 'notifications.refresh' | translate }}
-      </button>
     </header>
+    <div class="notification-toolbar">
+      <nav class="group-filter" [attr.aria-label]="'notifications.filter' | translate">
+        @for (value of groups; track value) {
+          <button mat-stroked-button (click)="selectGroup(value)" [attr.aria-pressed]="group === value"
+            [class.selected]="group === value" [disabled]="markingAll || readingId !== null">
+            <mat-icon>{{ value ? icons[value] : 'notifications' }}</mat-icon>
+            {{ ('notifications.groups.' + (value || 'all')) | translate }}
+          </button>
+        }
+      </nav>
+      <div class="toolbar-actions">
+        <button mat-stroked-button (click)="markAllRead()" class="mark-all-read"
+          [disabled]="loading || loadFailed || markingAll || readingId !== null || !hasUnread"
+          [title]="(group ? 'notifications.markAllReadGroup' : 'notifications.markAllRead') | translate : {group: ('notifications.groups.' + group | translate)}">
+          <mat-icon>done_all</mat-icon>
+          {{ (markingAll ? 'notifications.markingRead' : 'notifications.markAllRead') | translate }}
+        </button>
+        <button mat-icon-button type="button" (click)="load()" class="refresh toolbar-icon"
+          [title]="'notifications.refresh' | translate" [attr.aria-label]="'notifications.refresh' | translate"
+          [disabled]="loading || markingAll || readingId !== null">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+        </button>
+        <button mat-icon-button type="button" (click)="openPreferences()" class="preferences-toggle toolbar-icon"
+          [title]="'notifications.preferences.title' | translate"
+          [attr.aria-label]="'notifications.preferences.title' | translate"
+          [attr.aria-expanded]="preferencesDialogOpen" aria-haspopup="dialog"
+          [attr.aria-controls]="preferencesDialogOpen ? 'notification-preferences-dialog' : null">
+          <mat-icon aria-hidden="true">settings</mat-icon>
+        </button>
+      </div>
+    </div>
     @if (loadFailed) {
       <p role="alert">{{ 'notifications.loadFailed' | translate }}</p>
+    }
+    @if (bulkReadFailed) {
+      <p role="alert">{{ 'notifications.bulkReadFailed' | translate }}</p>
     }
     @if (readFailed) {
       <p role="alert">{{ 'notifications.readFailed' | translate }}</p>
@@ -26,27 +57,33 @@
       @for (item of items; track item.id) {
         <article [class.unread]="item.state === 'UNREAD'">
           <div class="meta">
-            <mat-icon aria-hidden="true">{{ item.state === 'UNREAD' ? 'mark_email_unread' : 'drafts' }}</mat-icon>
+            @if (itemGroup(item); as value) {
+              <mat-icon aria-hidden="true">{{ icons[value] }}</mat-icon>
+              <span>{{ ('notifications.groups.' + value) | translate }}</span>
+            } @else {
+              <mat-icon aria-hidden="true">notifications</mat-icon>
+            }
             <span>{{ (item.state === 'UNREAD' ? 'notifications.unread' : 'notifications.read') | translate }}</span>
             <time>{{ item.timestamp | date : 'dd.MM.yyyy HH:mm' }}</time>
           </div>
           <p class="message">{{ item.label }}</p>
           <div class="actions">
             @if (item.state === 'UNREAD') {
-              <button mat-stroked-button (click)="markRead(item)" [disabled]="loading || readingId !== null">
+              <button mat-stroked-button (click)="markRead(item)" [disabled]="loading || markingAll || readingId !== null">
                 {{ (readingId === item.id ? 'notifications.markingRead' : 'notifications.markRead') | translate }}
               </button>
             }
-            @if (item.jobId != null) {
-              <button mat-flat-button (click)="markRead(item, true)" [disabled]="loading || readingId !== null">
-                <mat-icon>open_in_new</mat-icon>{{ 'notifications.openJob' | translate }}
+            @if (canOpen(item)) {
+              <button mat-flat-button (click)="markRead(item, true)" [disabled]="loading || markingAll || readingId !== null">
+                <mat-icon>open_in_new</mat-icon>
+                {{ (itemGroup(item) === 'obecnyChat' ? 'notifications.openChat' : 'notifications.openJob') | translate }}
               </button>
             }
           </div>
         </article>
       } @empty {
         @if (!loading && !loadFailed) {
-          <p role="status">{{ 'notifications.empty' | translate }}</p>
+          <p role="status">{{ (group ? 'notifications.emptyGroup' : 'notifications.empty') | translate }}</p>
         }
       }
     </div>

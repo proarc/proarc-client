@@ -4201,6 +4201,33 @@
     "send": "Send message"
   },
   "notifications": {
+    "preferences": {
+      "close": "Close",
+      "title": "Notification settings",
+      "description": "Choose which new notifications you want to receive. System notifications are always enabled. Existing notifications remain in the list.",
+      "workflow": "Workflow job comments",
+      "chat": "General chat messages",
+      "system": "System notifications (always enabled)",
+      "loading": "Loading settings…",
+      "loadFailed": "Could not load notification settings.",
+      "retry": "Try again",
+      "save": "Save settings",
+      "saving": "Saving…",
+      "saveFailed": "Could not save notification settings. Please try again.",
+      "saved": "Settings saved."
+    },
+    "markAllRead": "Mark all as read",
+    "markAllReadGroup": "Mark all notifications in {{group}} as read",
+    "bulkReadFailed": "Could not mark notifications as read. Please try again.",
+    "filter": "Notification group",
+    "openChat": "Open chat",
+    "emptyGroup": "There are no notifications in this group.",
+    "groups": {
+      "all": "All",
+      "komentarWf": "Workflow",
+      "obecnyChat": "Chat",
+      "system": "System"
+    },
     "title": "Notifications",
     "refresh": "Refresh",
     "empty": "You have no notifications.",
@@ -4213,5 +4240,27 @@
     "readFailed": "The notification could not be marked as read. Please try again.",
     "profileUnread": "Profile – unread notifications: {{count}}",
     "profileMenu": "Profile menu"
+  },
+  "chat": {
+    "title": "Chat",
+    "home": "Home",
+    "refresh": "Refresh",
+    "loading": "Loading messages…",
+    "loadFailed": "Could not load messages.",
+    "retry": "Try again",
+    "targetMissing": "The requested message is unavailable.",
+    "messages": "General chat messages",
+    "empty": "There are no messages in the general chat yet.",
+    "older": "Load older messages",
+    "newer": "Load newer messages",
+    "latest": "Go to latest messages",
+    "historyFailed": "Could not load older messages. Please try again.",
+    "refreshFailed": "Could not load new messages. Please refresh.",
+    "newMessages": "New messages – go to bottom",
+    "comment": "New message",
+    "placeholder": "Write a message to all users…",
+    "saveFailed": "Could not send the message. Your draft has been kept; please try again.",
+    "sending": "Sending…",
+    "send": "Send message"
   }
 }

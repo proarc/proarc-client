@@ -1,12 +1,13 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { WorkflowConversation } from '../../../model/workflow-conversation.model';
-import { User } from '../../../model/user.model';
+import { UserDirectoryEntry } from '../../../model/user-directory-entry.model';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
+import { conversationAuthor } from '../../../utils/conversation';
 
 @Component({
   selector: 'app-workflow-job-conversation',
@@ -16,9 +17,12 @@ import { AuthService } from '../../../services/auth.service';
 })
 export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, AfterViewChecked {
   @Input({required: true}) jobId: number;
+  @Input() conversationId: number | null = null;
+  targetMissing = false;
+  private scrollToTarget = false;
   @ViewChild('messageList') private messageList: ElementRef<HTMLDivElement>;
   messages: WorkflowConversation[] = [];
-  users: User[] = [];
+  users: UserDirectoryEntry[] = [];
   draft = '';
   loading = false;
   saving = false;
@@ -29,7 +33,13 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
 
   constructor(private api: ApiService, public auth: AuthService) {}
 
-  ngOnChanges(): void {
+  ngOnChanges(changes?: SimpleChanges): void {
+    if (changes && !changes['jobId']) {
+      this.scrollToTarget = this.conversationId !== null;
+      this.targetMissing = !this.loading && this.conversationId !== null
+        && !this.messages.some(item => item.id === this.conversationId);
+      return;
+    }
     this.requests.unsubscribe();
     this.requests = new Subscription();
     this.messages = [];
@@ -39,7 +49,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
     this.loading = this.saving = this.loadFailed = this.saveFailed = false;
     if (this.jobId == null) return;
     this.load();
-    this.requests.add(this.api.getUsers().subscribe({
+    this.requests.add(this.api.getConversationUsers().subscribe({
       next: users => this.users = users,
       error: () => {} // Messages remain available when the user directory is unavailable.
     }));
@@ -48,6 +58,14 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
   ngOnDestroy(): void { this.requests.unsubscribe(); }
 
   ngAfterViewChecked(): void {
+    if (this.scrollToTarget && this.messageList) {
+      const target = this.messageList.nativeElement.querySelector<HTMLElement>('[data-message-id="' + this.conversationId + '"]');
+      this.scrollToTarget = false;
+      if (target) {
+        target.scrollIntoView({block: 'center'});
+        this.scrollToEnd = false;
+      }
+    }
     if (!this.scrollToEnd || !this.messageList) return;
     const element = this.messageList.nativeElement;
     element.scrollTop = element.scrollHeight;
@@ -62,7 +80,9 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
       next: messages => {
         this.messages = messages;
         this.loading = false;
-        this.scrollToEnd = true;
+        this.scrollToEnd = this.conversationId === null;
+        this.scrollToTarget = this.conversationId !== null;
+        this.targetMissing = this.conversationId !== null && !messages.some(item => item.id === this.conversationId);
       },
       error: () => { this.loading = false; this.loadFailed = true; }
     }));
@@ -71,7 +91,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
   author(userId: number): string {
     const user = this.users.find(item => item.userId === userId)
       || (this.auth.user?.userId === userId ? this.auth.user : null);
-    return user ? [user.forename, user.surname].filter(Boolean).join(' ') || user.name : '#' + userId;
+    return conversationAuthor(user, userId);
   }
 
   send(): void {
