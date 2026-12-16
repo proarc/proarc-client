@@ -1,4 +1,9 @@
 {
   "extends": "./tsconfig.spec.json",
-  "include": ["src/app/pages/notifications/notifications.spec.ts", "src/**/*.d.ts"]
+  "include": [
+    "src/app/pages/notifications/notifications.spec.ts",
+    "src/app/pages/chat/chat.spec.ts",
+    "src/**/*.d.ts",
+    "src/app/pages/notifications/notification-preferences.spec.ts"
+  ]
 }

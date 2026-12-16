@@ -119,15 +119,16 @@
         </mat-menu>
       } -->
       <a mat-button (click)="showAboutDialog()">{{ "navbar.about" | translate }}</a>
+      <a mat-button routerLink="/chat" routerLinkActive="active">{{ 'chat.title' | translate }}</a>
       <button mat-button [matMenuTriggerFor]="profile_menu"
         [attr.aria-label]="notifications.unreadCount() > 0
           ? ('notifications.profileUnread' | translate : {count: notifications.unreadCount()})
           : ('notifications.profileMenu' | translate)">
-        <span class="app-profile-icon">
-          <mat-icon aria-hidden="true" [class.app-notification-icon]="notifications.unreadCount() > 0">
-            {{ notifications.unreadCount() > 0 ? 'chat_bubble' : 'person' }}
-          </mat-icon>
-        </span>
+        @if (notifications.unreadCount() > 0) {
+          <span class="app-profile-icon">
+            <mat-icon aria-hidden="true" class="app-notification-icon">chat_bubble</mat-icon>
+          </span>
+        }
         {{ "navbar.profile" | translate }}
         <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
       </button>

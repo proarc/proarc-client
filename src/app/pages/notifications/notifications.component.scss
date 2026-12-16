@@ -17,3 +17,10 @@ time { margin-left: auto; font-weight: 400; }
   .notifications-content { padding: 12px; }
   article { padding: 12px; }
 }
+
+.notification-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 1000px; margin: 0 auto 20px; }
+.group-filter, .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.group-filter .selected { color: var(--app-color-primary); border-color: currentColor; }
+
+.toolbar-actions { align-items: center; }
+.toolbar-icon:not(:disabled) { color: var(--app-color-primary); }

@@ -1,0 +1,5 @@
+:host { display: block; }
+label { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+input { accent-color: var(--app-color-primary); }
+p { line-height: 1.5; }
+[role=alert] { color: var(--app-color-warn); }

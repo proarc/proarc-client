@@ -1,4 +1,5 @@
-import { AppNotification } from '../model/notification.model';
+import { NotificationPreferences } from '../model/notification-preferences.model';
+import { AppNotification, NotificationGroup } from '../model/notification.model';
 import { WorkflowConversation } from '../model/workflow-conversation.model';
 import { PackageExportResult } from '../model/export-statistic.model';
 import { ArticleExportResult } from '../model/article-export.model';
@@ -25,6 +26,7 @@ import { Note } from '../model/note.model';
 import { Ocr } from '../model/ocr.model';
 import { Page } from '../model/page.model';
 import { User } from '../model/user.model';
+import { UserDirectoryEntry } from '../model/user-directory-entry.model';
 import { WorkFlow } from '../model/workflow.model';
 import { WorkflowGroup, WorkflowGroupInput } from '../model/workflow-group.model';
 import { WorkflowLabel, WorkflowLabelInput } from '../model/workflow-label.model';
@@ -1349,8 +1351,9 @@ export class ApiService {
     return this.get('workflow' + params);
   }
 
-  getNotifications(): Observable<AppNotification[]> {
-    return this.get('notification').pipe(map(result => this.notificationData<AppNotification>(result)));
+  getNotifications(group?: NotificationGroup | null, state?: 'READ' | 'UNREAD'): Observable<AppNotification[]> {
+    const params = {...(group ? {group} : {}), ...(state ? {state} : {})};
+    return this.get('notification', params).pipe(map(result => this.notificationData<AppNotification>(result)));
   }
 
   getUnreadNotificationCount(): Observable<number> {
@@ -1369,12 +1372,60 @@ export class ApiService {
     }));
   }
 
+  markAllNotificationsRead(group?: NotificationGroup | null): Observable<number> {
+    const path = 'notification/readAll' + (group ? '?group=' + encodeURIComponent(group) : '');
+    return this.put(path, null).pipe(map(result => {
+      const count = this.notificationData<number>(result)[0];
+      if (!Number.isInteger(count) || count < 0) throw new Error('Invalid notification update count');
+      return count;
+    }));
+  }
+
+  getNotificationPreferences(): Observable<NotificationPreferences> {
+    return this.get('notification/preferences').pipe(map(result => this.notificationPreferencesData(result)));
+  }
+
+  saveNotificationPreferences(preferences: Pick<NotificationPreferences, 'komentarWf' | 'obecnyChat'>): Observable<NotificationPreferences> {
+    const body = new HttpParams().set('komentarWf', preferences.komentarWf).set('obecnyChat', preferences.obecnyChat);
+    return this.put('notification/preferences', body).pipe(map(result => this.notificationPreferencesData(result)));
+  }
+
+  private notificationPreferencesData(result: any): NotificationPreferences {
+    const preferences = this.notificationData<NotificationPreferences>(result)[0];
+    if (!preferences || typeof preferences.komentarWf !== 'boolean'
+      || typeof preferences.obecnyChat !== 'boolean' || preferences.system !== true) {
+      throw new Error('Invalid notification preferences');
+    }
+    return preferences;
+  }
+
   private notificationData<T>(result: any): T[] {
     const response = result?.response;
     if (response?.status !== 0 || !Array.isArray(response.data)) {
       throw new Error(response?.errorMessage || response?.dataAsError || 'Invalid notification response');
     }
     return response.data;
+  }
+
+  getChatMessages(params: {beforeId?: number; afterId?: number; limit?: number} = {}): Observable<WorkflowConversation[]> {
+    return this.get('chat', {limit: 10, ...params}).pipe(map(result => this.chatData(result)));
+  }
+
+  sendChatMessage(comment: string): Observable<WorkflowConversation> {
+    return this.post('chat', new HttpParams().set('comment', comment.trim())).pipe(map(result => {
+      const message = this.chatData(result)[0];
+      if (!message) throw new Error('Invalid chat response');
+      return message;
+    }));
+  }
+
+  private chatData(result: any): WorkflowConversation[] {
+    const messages = this.notificationData<WorkflowConversation>(result);
+    if (messages.some(message => !Number.isSafeInteger(message.id) || message.id <= 0
+      || message.jobId != null || typeof message.comment !== 'string')) {
+      throw new Error('Invalid chat response');
+    }
+    return messages;
   }
 
   getWorkflowConversation(jobId: number): Observable<WorkflowConversation[]> {
@@ -1631,6 +1682,10 @@ export class ApiService {
       })
     };
     return this.put('workflow/material', w, httpOptions);
+  }
+
+  getConversationUsers(): Observable<UserDirectoryEntry[]> {
+    return this.get('user/directory').pipe(map(result => this.notificationData<UserDirectoryEntry>(result)));
   }
 
   getUsers(): Observable<User[]> {

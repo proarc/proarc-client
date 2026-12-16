@@ -4235,6 +4235,33 @@
     "send": "Odeslat zprávu"
   },
   "notifications": {
+    "preferences": {
+      "close": "Zavřít",
+      "title": "Nastavení notifikací",
+      "description": "Vyberte, která nová upozornění chcete dostávat. Systémová upozornění jsou vždy zapnutá. Dosavadní notifikace zůstanou v seznamu.",
+      "workflow": "Komentáře ke workflow záměrům",
+      "chat": "Zprávy v obecném chatu",
+      "system": "Systémová upozornění (vždy zapnuto)",
+      "loading": "Načítání nastavení…",
+      "loadFailed": "Nastavení se nepodařilo načíst.",
+      "retry": "Zkusit znovu",
+      "save": "Uložit nastavení",
+      "saving": "Ukládání…",
+      "saveFailed": "Nastavení se nepodařilo uložit. Zkuste to znovu.",
+      "saved": "Nastavení bylo uloženo."
+    },
+    "markAllRead": "Přečteno vše",
+    "markAllReadGroup": "Označit všechny notifikace ve skupině {{group}} jako přečtené",
+    "bulkReadFailed": "Notifikace se nepodařilo hromadně označit jako přečtené. Zkuste to znovu.",
+    "filter": "Skupina notifikací",
+    "openChat": "Otevřít chat",
+    "emptyGroup": "V této skupině nejsou žádné notifikace.",
+    "groups": {
+      "all": "Vše",
+      "komentarWf": "Workflow",
+      "obecnyChat": "Chat",
+      "system": "Systém"
+    },
     "title": "Notifikace",
     "refresh": "Obnovit",
     "empty": "Nemáte žádné notifikace.",
@@ -4247,5 +4274,27 @@
     "readFailed": "Notifikaci se nepodařilo označit jako přečtenou. Zkuste to znovu.",
     "profileUnread": "Profil – nepřečtené notifikace: {{count}}",
     "profileMenu": "Nabídka profilu"
+  },
+  "chat": {
+    "title": "Chat",
+    "home": "Úvodní stránka",
+    "refresh": "Obnovit",
+    "loading": "Načítání zpráv…",
+    "loadFailed": "Zprávy se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "targetMissing": "Požadovaná zpráva není dostupná.",
+    "messages": "Zprávy obecného chatu",
+    "empty": "V obecném chatu zatím nejsou žádné zprávy.",
+    "older": "Načíst starší zprávy",
+    "newer": "Načíst novější zprávy",
+    "latest": "Přejít na nejnovější zprávy",
+    "historyFailed": "Starší zprávy se nepodařilo načíst. Zkuste to znovu.",
+    "refreshFailed": "Nové zprávy se nepodařilo načíst. Zkuste obnovení.",
+    "newMessages": "Nové zprávy – přejít na konec",
+    "comment": "Nová zpráva",
+    "placeholder": "Napište zprávu všem uživatelům…",
+    "saveFailed": "Zprávu se nepodařilo odeslat. Text zůstal zachován, zkuste odeslání znovu.",
+    "sending": "Odesílání…",
+    "send": "Odeslat zprávu"
   }
 }

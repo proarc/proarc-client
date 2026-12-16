@@ -1,5 +1,5 @@
 import { WorkflowJobConversationComponent } from './workflow-job-conversation.component';
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../../services/api.service';
@@ -22,6 +22,9 @@ import { WorkflowJobLabelsComponent } from './workflow-job-labels.component';
 import { WorkflowJobGroupComponent } from './workflow-job-group.component';
 import { WorkflowJobUserComponent } from './workflow-job-user.component';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { conversationId } from '../../../utils/conversation';
+
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
@@ -30,6 +33,8 @@ import { WorkflowJobUserComponent } from './workflow-job-user.component';
   styleUrl: './job.component.scss'
 })
 export class JobComponent {
+  private destroyRef = inject(DestroyRef);
+  targetConversationId: number | null = null;
 
   loading = signal<boolean>(false);
   job: WorkFlow;
@@ -60,6 +65,9 @@ export class JobComponent {
   ) { }
 
   ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.targetConversationId = conversationId(params.get('conversationId'));
+    });
     if (this.wfconfig.inited) {
       this.getJob();
     } else {

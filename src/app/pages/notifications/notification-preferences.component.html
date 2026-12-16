@@ -1,0 +1,36 @@
+<form (ngSubmit)="save()">
+  <h2 mat-dialog-title id="notification-preferences-title">{{ 'notifications.preferences.title' | translate }}</h2>
+  <mat-dialog-content>
+    <p>{{ 'notifications.preferences.description' | translate }}</p>
+    @if (loading) {
+      <p role="status">{{ 'notifications.preferences.loading' | translate }}</p>
+    }
+    @if (loadFailed) {
+      <p role="alert">{{ 'notifications.preferences.loadFailed' | translate }}
+        <button mat-button type="button" (click)="load()">{{ 'notifications.preferences.retry' | translate }}</button>
+      </p>
+    }
+    <label><input type="checkbox" name="workflow" [(ngModel)]="preferences.komentarWf"
+      (ngModelChange)="changed()" [disabled]="!loaded || loading || saving">
+      {{ 'notifications.preferences.workflow' | translate }}</label>
+    <label><input type="checkbox" name="chat" [(ngModel)]="preferences.obecnyChat"
+      (ngModelChange)="changed()" [disabled]="!loaded || loading || saving">
+      {{ 'notifications.preferences.chat' | translate }}</label>
+    <label><input type="checkbox" checked disabled>
+      {{ 'notifications.preferences.system' | translate }}</label>
+    @if (saveFailed) {
+      <p role="alert">{{ 'notifications.preferences.saveFailed' | translate }}</p>
+    }
+    @if (saved) {
+      <p role="status">{{ 'notifications.preferences.saved' | translate }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="close()" [disabled]="saving">
+      {{ 'notifications.preferences.close' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [disabled]="!loaded || loading || saving || !dirty">
+      {{ (saving ? 'notifications.preferences.saving' : 'notifications.preferences.save') | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>
