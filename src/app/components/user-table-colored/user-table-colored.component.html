@@ -64,26 +64,27 @@
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #menuMore="matMenu">
-          <button (click)="setColumns()" mat-icon-button [matTooltip]="'editor.children.select_columns' | translate"
+          <button mat-menu-item (click)="setColumns()"  [matTooltip]="'editor.children.select_columns' | translate"
             color="primary" class="app-ml-n1">
             <mat-icon class="material-icons-outlined">view_column</mat-icon>
+            <span>{{ 'editor.children.select_columns' | translate }}</span>
           </button>
-          <button (click)="setColors()" mat-icon-button [matTooltip]="'colorsConfig.title' | translate" color="primary"
+          <button mat-menu-item (click)="setColors()"  [matTooltip]="'colorsConfig.title' | translate" color="primary"
             class="app-ml-n1">
             <mat-icon class="material-icons-outlined">palette</mat-icon>
+            <span>{{ 'colorsConfig.title' | translate }}</span>
           </button>
 
-          <div class="app-fxLayout app-row app-center-v app-inner">
+          <div>
             Pohledy:
-            <mat-select [(ngModel)]="selectedView" [style.width]="'150px'" (selectionChange)="selectView($event)">
-              @for(view of views(); track view) {
-              <mat-option [value]="view">{{ view.name }}</mat-option>
-              }
-            </mat-select>
-            <button mat-icon-button (click)="addView()">
-              <mat-icon>add</mat-icon>
-            </button>
           </div>
+              @for(view of views(); track view) {
+              <button mat-menu-item (click)="selectView(view)">{{view.name}}</button>
+              }
+            <button mat-menu-item (click)="addView()">
+              <mat-icon>add</mat-icon>
+              <span>{{ 'addView' | translate }}</span>
+            </button>
 
         </mat-menu>
         <span mat-sort-header>{{'search.' + c.field | translate}}</span>

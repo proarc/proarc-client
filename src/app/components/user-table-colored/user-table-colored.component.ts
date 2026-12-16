@@ -124,6 +124,7 @@ export class UserTableColoredComponent {
 
   ngOnInit() {
     this.initColumns(this.colsSettingsName());
+    this.loadViews();
   }
 
   initColumns(colsSettingsName: string) {
@@ -469,7 +470,22 @@ export class UserTableColoredComponent {
 
 
   loadViews() {
-
+    this.views.set([
+        {
+            "name": "Otevrene zamery",
+            "filters": {
+                "state": "OPEN",
+                "priority": "1"
+            }
+        },
+        {
+            "name": "Hotove specha",
+            "filters": {
+                "state": "FINISHED",
+                "priority": ""
+            }
+        }
+    ])
   }
 
   addView() {
@@ -481,8 +497,9 @@ export class UserTableColoredComponent {
     console.log(this.views())
   }
 
-  //selectView(view: {name: string, filters: { [field: string]: string }}) {
-  selectView(e: any) {
+  selectView(view: {name: string, filters: { [field: string]: string }}) {
+  //selectView(e: any) {
+    this.selectedView = view;
     this.filterFields = this.selectedView.filters;
     this.onFiltersChanged.emit(this.selectedView.filters);
   }
