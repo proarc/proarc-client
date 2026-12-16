@@ -13,10 +13,15 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { WfConfiguration } from './wf-configuration';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
+import { Utils } from '../../utils/utils';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-workflow2',
-  imports: [TranslateModule, UserTableColoredComponent, MatProgressBarModule, MatIconModule],
+  imports: [TranslateModule, UserTableColoredComponent, FormsModule,
+    MatProgressBarModule, MatIconModule, MatButtonModule, MatSelectModule],
   templateUrl: './workflow2.component.html',
   styleUrl: './workflow2.component.scss'
 })
@@ -36,6 +41,9 @@ export class Workflow2Component {
 
 
   filterFields: { [field: string]: string } = {};
+
+  views = signal<{name: string, filters: { [field: string]: string }}[]>([]);
+  selectedView: {name: string, filters: { [field: string]: string }};
 
   constructor(
     private route: ActivatedRoute,
@@ -100,6 +108,7 @@ export class Workflow2Component {
     });
 
     this.api.getWorkflow(params).subscribe((response: any) => {
+      this.loading.set(false);
       if (response['response'].errors) {
         this.ui.showErrorDialogFromObject(response['response'].errors);
         return;
@@ -110,7 +119,6 @@ export class Workflow2Component {
         j.level = 0;
         j.expandable = this.isExpandable(j);
       });
-      this.loading.set(false);
     });
   }
 
@@ -139,6 +147,15 @@ export class Workflow2Component {
     // this.getMaterial();
     // this.getTasks();
 
+  }
+
+  loadViews() {
+
+  }
+
+  selectView(filters: { [field: string]: string }) {
+    this.workflowJobsFilters = filters;
+    this.getWorkflow();
   }
 
 }

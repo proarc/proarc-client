@@ -57,6 +57,7 @@ export class UserTableColoredComponent {
 
   colsSettingsName = input<string>();
   withFilters = input<boolean>();
+  initFilters = input<{ [field: string]: string }>({});
   withHeader = input<boolean>(true);
   actions = input<any[]>([]);
   items = input<any[]>();
@@ -70,6 +71,7 @@ export class UserTableColoredComponent {
   getValidationError = output<string>();
   onFilter = output<{ field: string, value: string }>();
   onColumnLink = output<{ field: string, value: string }>();
+  onFiltersChanged = output<{ [field: string]: string }>();
 
   draggable = input<boolean>();
   mousedown = output<any>();
@@ -83,7 +85,6 @@ export class UserTableColoredComponent {
 
   filterColumns: string[] = [];
   filterFields: { [field: string]: string } = {};
-  existingFilters = input<{ [field: string]: string }>({});
 
   prefixes: { [field: string]: string } = {};
   translatedValues = input<{ [field: string]: { [code: string]: string } }>({});
@@ -102,6 +103,10 @@ export class UserTableColoredComponent {
   progressMap = input<{[key: string]: string}>({});
 
   expandedElement: any[];
+  
+
+  views = signal<{name: string, filters: { [field: string]: string }}[]>([]);
+  selectedView: {name: string, filters: { [field: string]: string }};
 
   constructor(
     private api: ApiService,
@@ -165,7 +170,7 @@ export class UserTableColoredComponent {
 
       if (this.withFilters()) {
         this.filterColumns.push(c.field + '-filter');
-        this.filterFields[c.field] = this.existingFilters()[c.field];
+        this.filterFields[c.field] = this.initFilters()[c.field];
       }
     });
   }
@@ -337,15 +342,15 @@ export class UserTableColoredComponent {
   // }
 
   filter(field: string, value: string) {
-    // const f = this.filters.find(f => f.field === field);
-    // if (this.filters[field]) {
-    //   f.value = value;
+    // if (this.filterFields[field]) {
+    //   this.filterFields[field] = value;
     // } else {
-    //   this.filters.push({ field, value });
+    //   this.filterFields.push({ field, value });
     // }
-    if (field === 'state') {
-      this.selectedState = value;
-    }
+    this.filterFields[field] = value;
+    // if (field === 'state') {
+    //   this.selectedState = value;
+    // }
     this.onFilter.emit({ field, value });
   }
 
@@ -463,7 +468,22 @@ export class UserTableColoredComponent {
     }
 
 
-  // batchProgress(batch_id: string): string {
-  //   return this.progressMap[batch_id];
-  // }
+  loadViews() {
+
+  }
+
+  addView() {
+    this.views().push({
+      name: 'new_view' + this.views().length,
+      filters: Utils.clone(this.filterFields)
+    });
+
+    console.log(this.views())
+  }
+
+  //selectView(view: {name: string, filters: { [field: string]: string }}) {
+  selectView(e: any) {
+    this.filterFields = this.selectedView.filters;
+    this.onFiltersChanged.emit(this.selectedView.filters);
+  }
 }
