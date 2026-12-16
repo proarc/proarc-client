@@ -377,7 +377,14 @@ export class UserTableColoredComponent {
   cellColor(scope: string, item: any, field: string): {color: string, bgcolor: string} {
     let ret = {color: '', bgcolor: ''};
     this.settings.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
-      ret = this.getColor(item, field, cc);
+      const c = this.getColor(item, field, cc);
+      if (c.color) {
+        ret.color = c.color;
+      }
+      if (c.bgcolor) {
+        ret.bgcolor = c.bgcolor;
+      }
+      //ret = this.getColor(item, field, cc);
     })
     return ret
   }
