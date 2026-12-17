@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatContextMenuTrigger } from '@angular/material/menu';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -34,10 +34,11 @@ import {MatDividerModule} from '@angular/material/divider';
 
 @Component({
   selector: 'app-user-table-colored',
-  imports: [CommonModule, TranslateModule, FormsModule, RouterModule,
-    MatFormFieldModule, MatIconModule, MatButtonModule, MatProgressBarModule,
+  imports: [CommonModule, TranslateModule, FormsModule, RouterModule, MatMenuModule, 
+    MatFormFieldModule, MatIconModule, MatButtonModule, MatProgressBarModule, 
+
     MatInputModule, MatSelectModule, MatTooltipModule, MatDividerModule,
-    CdkDropList, CdkDrag, MatMenuModule, MatPaginatorModule,
+    CdkDropList, CdkDrag, MatPaginatorModule,
     MatTableModule, MatSortModule, ResizecolDirective],
   templateUrl: './user-table-colored.component.html',
   styleUrl: './user-table-colored.component.scss',

@@ -1,4 +1,4 @@
-<table mat-table #table [dataSource]="items()" matSort multiTemplateDataRows
+<table mat-table #table [dataSource]="items()" matSort multiTemplateDataRows  [matContextMenuTriggerFor]="menuMore"
   class="app-dragable-table app-striped app-expanded app-hover app-resize" [matSortActive]="sortField"
   [matSortDirection]="sortAsc ? 'asc' : 'desc'" (matSortChange)="sortTable($event)" cdkDropList
   (cdkDropListDropped)="drop($event)" cdkDropListData="items()" [class.app-child-table]="!withHeader()">
@@ -63,33 +63,7 @@
         <button mat-icon-button [matMenuTriggerFor]="menuMore" [matTooltip]="'button.more' | translate">
           <mat-icon>more_vert</mat-icon>
         </button>
-        <mat-menu #menuMore="matMenu" class="app-colored-menu">
-          <button mat-menu-item (click)="setColumns()"  [matTooltip]="'editor.children.select_columns' | translate"
-            color="primary" class="app-ml-n1">
-            <mat-icon class="material-icons-outlined">view_column</mat-icon>
-            <span>{{ 'editor.children.select_columns' | translate }}</span>
-          </button>
-          <button mat-menu-item (click)="setColors()"  [matTooltip]="'colorsConfig.title' | translate" color="primary"
-            class="app-ml-n1">
-            <mat-icon class="material-icons-outlined">palette</mat-icon>
-            <span>{{ 'colorsConfig.title' | translate }}</span>
-          </button>
-          <mat-divider></mat-divider>
-          <div mat-menu-item>
-            <strong>{{ 'workflowLabels.Views' | translate }}:</strong>
-          </div>
-              @for(view of views(); track view) {
-                <button mat-menu-item (click)="selectView(view)">
-                @if(view.name === selectedView?.name){
-                  <mat-icon class="material-icons-outlined">check</mat-icon>
-                }{{view.name}}</button>
-              }
-            <button mat-menu-item (click)="addView()">
-              <mat-icon>add</mat-icon>
-              <span>{{ 'workflowLabels.addView' | translate }}</span>
-            </button>
-
-        </mat-menu>
+        
         <span mat-sort-header>{{'search.' + c.field | translate}}</span>
       </div>
       } @else {
@@ -183,7 +157,7 @@
   <ng-container matColumnDef="expandedDetail">
     <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="app-p-0">
       <!-- <div class="app-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'"> -->
-      <div class="app-detail" [@detailExpand]="element.expanded ? 'expanded' : 'collapsed'">
+      <div class="app-detail" [@detailExpand]="element.expanded ? 'expanded' : 'collapsed'" >
         @if(element.children?.length > 0) {
         <app-user-table-colored [withHeader]="false" [withFilters]="false" (selectItem)="selectItem.emit($event)"
           (onFilter)="onFilter.emit($event)" (openItem)="openItem.emit($event)" [colsSettingsName]="'columnsWorkFlow'"
@@ -214,3 +188,31 @@
     [class.app-row-expanded]="r.expanded"></tr>
 
 </table>
+
+<mat-menu #menuMore="matMenu" class="app-colored-menu">
+  <button mat-menu-item (click)="setColumns()"  [matTooltip]="'editor.children.select_columns' | translate"
+    color="primary" class="app-ml-n1">
+    <mat-icon class="material-icons-outlined">view_column</mat-icon>
+    <span>{{ 'editor.children.select_columns' | translate }}</span>
+  </button>
+  <button mat-menu-item (click)="setColors()"  [matTooltip]="'colorsConfig.title' | translate" color="primary"
+    class="app-ml-n1">
+    <mat-icon class="material-icons-outlined">palette</mat-icon>
+    <span>{{ 'colorsConfig.title' | translate }}</span>
+  </button>
+  <mat-divider></mat-divider>
+  <div mat-menu-item>
+    <strong>{{ 'workflowLabels.Views' | translate }}:</strong>
+  </div>
+      @for(view of views(); track view) {
+        <button mat-menu-item (click)="selectView(view)">
+        @if(view.name === selectedView?.name){
+          <mat-icon class="material-icons-outlined">check</mat-icon>
+        }{{view.name}}</button>
+      }
+    <button mat-menu-item (click)="addView()">
+      <mat-icon>add</mat-icon>
+      <span>{{ 'workflowLabels.addView' | translate }}</span>
+    </button>
+
+</mat-menu>
