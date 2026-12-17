@@ -83,7 +83,7 @@ export class UserSettings {
 
   appearance: MatFormFieldAppearance = 'fill'; //fill | outline
 
-
+  workflowViews: {name: string, filters: { [field: string]: string }}[];
 
   public colorsConfig: { field: string, color: string, bgcolor: string, operator: string, scope: string, value: string }[] = [
     { field: 'sigla', color: '', bgcolor: 'rgb(205, 218, 133)', scope: 'row', operator: 'equals', value: 'ABA007' },

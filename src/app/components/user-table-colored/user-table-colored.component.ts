@@ -470,31 +470,38 @@ export class UserTableColoredComponent {
 
 
   loadViews() {
-    this.views.set([
-        {
-            "name": "Otevrene zamery",
-            "filters": {
-                "state": "OPEN",
-                "priority": "1"
-            }
-        },
-        {
-            "name": "Hotove specha",
-            "filters": {
-                "state": "FINISHED",
-                "priority": ""
-            }
-        }
-    ])
+    this.views.set([...this.settings.workflowViews]);
   }
 
   addView() {
-    this.views().push({
-      name: 'new_view' + this.views().length,
-      filters: Utils.clone(this.filterFields)
-    });
+    const name = prompt('Nazev pohledu');
+    if (!name) {
+      return;
+    }
+
+    const v = this.views().find(v => v.name === name);
+
+    if (v) {
+      const overwrite = confirm('Pohled s takovym nazvem existuje. Chcete presat?');
+      if (overwrite) {
+        v.filters = Utils.clone(this.filterFields);
+      } else {
+        return;
+      }
+    } else {
+      this.views().push({
+        name: name,
+        filters: Utils.clone(this.filterFields)
+      });
+    }
+    this.saveViews();
 
     console.log(this.views())
+  }
+
+  saveViews() {
+    this.settings.workflowViews = [...this.views()];
+    this.settingsService.save();
   }
 
   selectView(view: {name: string, filters: { [field: string]: string }}) {
