@@ -127,7 +127,7 @@ export class UserTableComponent {
       } else {
         this.selectedColumns = [];
         models.forEach(model => {
-          const f = this.settings.colsEditingRepo[model].filter(c => c.selected && !this.displayedColumns.includes(c.field));
+          const f = this.settings.colsEditingRepo[model].filter(c => c.selected && !this.selectedColumns.find(sc => sc.field === c.field));
           this.selectedColumns.push(...f);
         });
       }

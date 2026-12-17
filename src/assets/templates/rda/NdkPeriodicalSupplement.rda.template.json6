@@ -1445,7 +1445,6 @@
         }
       },
       shelfLocator: {
-        max: 1,
         usage: 'MA',
         label: 'Signatura',
         selector: 'location/shelfLocator',
