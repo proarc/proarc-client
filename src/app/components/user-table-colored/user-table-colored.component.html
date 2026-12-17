@@ -205,13 +205,13 @@
     <strong>{{ 'workflowLabels.Views' | translate }}:</strong>
   </div>
       @for(view of views(); track view) {
-        <button mat-menu-item (click)="selectView(view)">
+        <button mat-menu-item (click)="selectView(view)">&#160;
         @if(view.name === selectedView){
           <mat-icon class="material-icons-outlined">check</mat-icon>
         }{{view.name}}</button>
       }
-    <button mat-menu-item (click)="addView()">
-      <mat-icon>add</mat-icon>
+    <button mat-menu-item (click)="saveView()">
+      <mat-icon>save</mat-icon>
       <span>{{ 'workflowLabels.addView' | translate }}</span>
     </button>
 

@@ -269,6 +269,7 @@ export class UserTableColoredComponent {
       if (el) {
         el.width = e;
       }
+
     } else {
       const el = this.settings[this.colsSettingsName()].find((c: any) => c.field === field);
       if (el) {
@@ -278,7 +279,7 @@ export class UserTableColoredComponent {
       }
     }
     this.settingsService.save();
-
+    this.selectedColumns.find((c: any) => c.field === field).width = e;
   }
 
   prefixByType(f: string): string {
@@ -478,7 +479,7 @@ export class UserTableColoredComponent {
     console.log(this.views())
   }
 
-  addView() {
+  saveView() {
     const name = prompt('Nazev pohledu', this.selectedView ? this.selectedView : '');
     if (!name) {
       return;
