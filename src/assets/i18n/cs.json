@@ -64,7 +64,9 @@
     "saveFailed": "Štítek se nepodařilo uložit.",
     "deleteFailed": "Štítek se nepodařilo smazat.",
     "deleteTitle": "Smazat štítek",
-    "deleteMessage": "Opravdu smazat štítek „{{label}}“? Bude odebrán také ze všech zakázek."
+    "deleteMessage": "Opravdu smazat štítek „{{label}}“? Bude odebrán také ze všech zakázek.",
+    "Views": "Pohledy",
+    "addView": "Uložit pohled"
   },
   "importCesnet": {
     "title": "Vytvořit BagIt a odeslat do CESNETu",

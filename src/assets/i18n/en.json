@@ -64,7 +64,9 @@
     "saveFailed": "Could not save the label.",
     "deleteFailed": "Could not delete the label.",
     "deleteTitle": "Delete label",
-    "deleteMessage": "Delete the label “{{label}}”? It will also be removed from all jobs."
+    "deleteMessage": "Delete the label “{{label}}”? It will also be removed from all jobs.",
+    "Views": "Views",
+    "addView": "Save view"
   },
   "importCesnet": {
     "title": "Create BagIt and upload to CESNET",

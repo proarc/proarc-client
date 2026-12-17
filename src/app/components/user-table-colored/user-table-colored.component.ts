@@ -30,12 +30,13 @@ import { ColorsSettingsDialogComponent } from '../../dialogs/colors-settings-dia
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { TreeWorkFlow } from '../../model/workflow.model';
 import { ApiService } from '../../services/api.service';
+import {MatDividerModule} from '@angular/material/divider';
 
 @Component({
   selector: 'app-user-table-colored',
   imports: [CommonModule, TranslateModule, FormsModule, RouterModule,
     MatFormFieldModule, MatIconModule, MatButtonModule, MatProgressBarModule,
-    MatInputModule, MatSelectModule, MatTooltipModule,
+    MatInputModule, MatSelectModule, MatTooltipModule, MatDividerModule,
     CdkDropList, CdkDrag, MatMenuModule, MatPaginatorModule,
     MatTableModule, MatSortModule, ResizecolDirective],
   templateUrl: './user-table-colored.component.html',
@@ -474,7 +475,7 @@ export class UserTableColoredComponent {
   }
 
   addView() {
-    const name = prompt('Nazev pohledu');
+    const name = prompt('Nazev pohledu', this.selectedView ? this.selectedView.name : '');
     if (!name) {
       return;
     }

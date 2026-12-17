@@ -63,7 +63,7 @@
         <button mat-icon-button [matMenuTriggerFor]="menuMore" [matTooltip]="'button.more' | translate">
           <mat-icon>more_vert</mat-icon>
         </button>
-        <mat-menu #menuMore="matMenu">
+        <mat-menu #menuMore="matMenu" class="app-colored-menu">
           <button mat-menu-item (click)="setColumns()"  [matTooltip]="'editor.children.select_columns' | translate"
             color="primary" class="app-ml-n1">
             <mat-icon class="material-icons-outlined">view_column</mat-icon>
@@ -74,16 +74,19 @@
             <mat-icon class="material-icons-outlined">palette</mat-icon>
             <span>{{ 'colorsConfig.title' | translate }}</span>
           </button>
-
-          <div>
-            Pohledy:
+          <mat-divider></mat-divider>
+          <div mat-menu-item>
+            <strong>{{ 'workflowLabels.Views' | translate }}:</strong>
           </div>
               @for(view of views(); track view) {
-              <button mat-menu-item (click)="selectView(view)">{{view.name}}</button>
+                <button mat-menu-item (click)="selectView(view)">
+                @if(view.name === selectedView?.name){
+                  <mat-icon class="material-icons-outlined">check</mat-icon>
+                }{{view.name}}</button>
               }
             <button mat-menu-item (click)="addView()">
               <mat-icon>add</mat-icon>
-              <span>{{ 'addView' | translate }}</span>
+              <span>{{ 'workflowLabels.addView' | translate }}</span>
             </button>
 
         </mat-menu>
