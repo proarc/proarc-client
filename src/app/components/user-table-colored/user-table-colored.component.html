@@ -1,6 +1,6 @@
 <table mat-table #table [dataSource]="items()" matSort multiTemplateDataRows  [matContextMenuTriggerFor]="menuMore"
   class="app-dragable-table app-striped app-expanded app-hover app-resize" [matSortActive]="sortField"
-  [matSortDirection]="sortAsc ? 'asc' : 'desc'" (matSortChange)="sortTable($event)" cdkDropList
+  [matSortDirection]="sortDirection" (matSortChange)="sortTable($event)" cdkDropList
   (cdkDropListDropped)="drop($event)" cdkDropListData="items()" [class.app-child-table]="!withHeader()">
   @if (withFilters()) {
   @for(c of selectedColumns; track $index;) {
@@ -206,7 +206,7 @@
   </div>
       @for(view of views(); track view) {
         <button mat-menu-item (click)="selectView(view)">
-        @if(view.name === selectedView?.name){
+        @if(view.name === selectedView){
           <mat-icon class="material-icons-outlined">check</mat-icon>
         }{{view.name}}</button>
       }

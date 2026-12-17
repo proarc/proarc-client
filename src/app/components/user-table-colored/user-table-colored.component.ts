@@ -9,13 +9,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTable, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ResizecolDirective } from '../../resizecol.directive';
 import { UIService } from '../../services/ui.service';
-import { Configuration, TableColumn } from '../../shared/configuration';
+import { Configuration, TableColumn, TableView } from '../../shared/configuration';
 import { UserSettings, UserSettingsService } from '../../shared/user-settings';
 import { Utils } from '../../utils/utils';
 import { LayoutService } from '../../services/layout-service';
@@ -65,7 +65,7 @@ export class UserTableColoredComponent {
   items = input<any[]>();
   dateTimeZone = input<string | undefined>('+0000');
   sortField: string;
-  sortAsc: boolean;
+  sortDirection: SortDirection;
 
   sortBy = output<Sort>();
   selectItem = output<{ item: any, event: MouseEvent, idx: number }>();
@@ -73,7 +73,7 @@ export class UserTableColoredComponent {
   getValidationError = output<string>();
   onFilter = output<{ field: string, value: string }>();
   onColumnLink = output<{ field: string, value: string }>();
-  onFiltersChanged = output<{ [field: string]: string }>();
+  onFiltersChanged = output<{ filters: {[field: string]: string}, sort: Sort}>();
 
   draggable = input<boolean>();
   mousedown = output<any>();
@@ -107,8 +107,8 @@ export class UserTableColoredComponent {
   expandedElement: any[];
   
 
-  views = signal<{name: string, filters: { [field: string]: string }}[]>([]);
-  selectedView: {name: string, filters: { [field: string]: string }};
+  views = signal<TableView[]>([]);
+  selectedView: string;
 
   constructor(
     private api: ApiService,
@@ -295,6 +295,8 @@ export class UserTableColoredComponent {
   }
 
   sortTable(sortState: Sort) {
+    this.sortField = sortState.active;
+    this.sortDirection = sortState.direction;
     this.sortBy.emit(sortState);
   }
 
@@ -473,10 +475,11 @@ export class UserTableColoredComponent {
 
   loadViews() {
     this.views.set([...this.settings.workflowViews]);
+    console.log(this.views())
   }
 
   addView() {
-    const name = prompt('Nazev pohledu', this.selectedView ? this.selectedView.name : '');
+    const name = prompt('Nazev pohledu', this.selectedView ? this.selectedView : '');
     if (!name) {
       return;
     }
@@ -487,18 +490,20 @@ export class UserTableColoredComponent {
       const overwrite = confirm('Pohled s takovym nazvem existuje. Chcete presat?');
       if (overwrite) {
         v.filters = Utils.clone(this.filterFields);
+        v.cols = Utils.clone(this.selectedColumns);
+        v.sort = {active: this.sortField, direction: this.sortDirection};
       } else {
         return;
       }
     } else {
       this.views().push({
         name: name,
-        filters: Utils.clone(this.filterFields)
+        filters: Utils.clone(this.filterFields),
+        cols: Utils.clone(this.selectedColumns),
+        sort: {active: this.sortField, direction: this.sortDirection}
       });
     }
     this.saveViews();
-
-    console.log(this.views())
   }
 
   saveViews() {
@@ -506,10 +511,37 @@ export class UserTableColoredComponent {
     this.settingsService.save();
   }
 
-  selectView(view: {name: string, filters: { [field: string]: string }}) {
+  selectView(view: TableView) {
   //selectView(e: any) {
-    this.selectedView = view;
-    this.filterFields = this.selectedView.filters;
-    this.onFiltersChanged.emit(this.selectedView.filters);
+    this.selectedView = view.name;
+    this.filterFields = view.filters;
+
+    if (view.cols) {
+      this.selectedColumns = Utils.clone(view.cols);
+      this.displayedColumns = [];
+      this.filterColumns = [];
+      this.displayedColumns = this.selectedColumns.map(c => c.field);
+      view.cols.forEach(c => {
+        if (c.field === 'typeOfResource') {
+          c.type = 'translated';
+        }
+        if (c.type === 'list') {
+          if (!this.lists()[c.field]) {
+            this.lists()[c.field] = this.getList(c.field);
+          }
+        }
+        this.prefixes[c.field] = this.prefixByType(c.field);
+
+        if (this.withFilters()) {
+          this.filterColumns.push(c.field + '-filter');
+        }
+      });
+    }
+    
+    if (view.sort) {
+      this.sortField = view.sort.active;
+      this.sortDirection = view.sort.direction;
+    }
+    this.onFiltersChanged.emit({filters: view.filters, sort: view.sort});
   }
 }

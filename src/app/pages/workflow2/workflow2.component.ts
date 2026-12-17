@@ -153,8 +153,9 @@ export class Workflow2Component {
 
   }
 
-  selectView(filters: { [field: string]: string }) {
-    this.workflowJobsFilters = filters;
+  selectView(e: { filters: {[field: string]: string}, sort: Sort}) {
+    this.workflowJobsFilters = e.filters;
+    this.workflowJobsSort = { active: e.sort.active, direction: e.sort.direction };
     this.getWorkflow();
   }
 

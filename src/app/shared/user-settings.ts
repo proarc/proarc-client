@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { Configuration, TableColumn } from "./configuration";
+import { Configuration, TableColumn, TableView } from "./configuration";
 import { ApiService } from "../services/api.service";
 import { Utils } from "../utils/utils";
 import { UIService } from "../services/ui.service";
@@ -83,7 +83,7 @@ export class UserSettings {
 
   appearance: MatFormFieldAppearance = 'fill'; //fill | outline
 
-  workflowViews: {name: string, filters: { [field: string]: string }}[];
+  workflowViews: TableView[];
 
   public colorsConfig: { field: string, color: string, bgcolor: string, operator: string, scope: string, value: string }[] = [
     { field: 'sigla', color: '', bgcolor: 'rgb(205, 218, 133)', scope: 'row', operator: 'equals', value: 'ABA007' },

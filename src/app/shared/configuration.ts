@@ -1,4 +1,5 @@
 import { Injectable } from "@angular/core";
+import { Sort } from "@angular/material/sort";
 import json5 from "json5";
 declare var APP_GLOBAL: { proarcUrl: string };
 
@@ -9,6 +10,14 @@ export interface TableColumn {
   width: number,
   type: string, // 'string' | 'translated' | 'date' | 'datetime' | 'boolean'
 }
+
+
+
+export interface TableView {
+  name: string, filters: { [field: string]: string }, cols: TableColumn[], sort: Sort
+}
+
+
 
 export interface Donator {
   code: string;
