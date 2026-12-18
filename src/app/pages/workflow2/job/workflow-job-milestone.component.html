@@ -1,0 +1,22 @@
+<span class="milestone-field" [attr.title]="milestoneHint">
+  <select class="app-wf-prio-sel" [(ngModel)]="selectedMilestoneId" (ngModelChange)="change($event)"
+    [disabled]="!canManage || loading || saving || loadFailed"
+    [attr.aria-description]="milestoneHint"
+    [attr.aria-label]="'workflowMilestones.assignedMilestone' | translate" [attr.aria-busy]="loading || saving">
+    <option [ngValue]="null">{{ 'workflowMilestones.unassigned' | translate }}</option>
+    @if (missingMilestone) {
+      <option [ngValue]="milestoneId" disabled>{{ 'workflowMilestones.unknownMilestone' | translate: {id: milestoneId} }}</option>
+    }
+    @for (item of milestones; track item.id) { <option [ngValue]="item.id">{{ item.label }}</option> }
+  </select>
+</span>
+@if (loading) { <span class="message" role="status">{{ 'workflowMilestones.loading' | translate }}</span> }
+@if (saving) { <span class="message" role="status">{{ 'workflowMilestones.saving' | translate }}</span> }
+@if (loadFailed) {
+  <span class="message" role="alert">{{ 'workflowMilestones.loadFailed' | translate }}</span>
+  <button type="button" class="app-wf-btn" (click)="load()" [disabled]="loading || saving">{{ 'workflowMilestones.refresh' | translate }}</button>
+}
+@if (error) {
+  <span class="message" role="alert">{{ error }}</span>
+  <button type="button" class="app-wf-btn" (click)="reloadJob()" [disabled]="loading || saving">{{ 'workflowMilestones.reloadJob' | translate }}</button>
+}

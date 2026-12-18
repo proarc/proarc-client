@@ -1,14 +1,16 @@
-<select class="app-wf-prio-sel" [(ngModel)]="selectedUserId" (ngModelChange)="change($event)"
-  [disabled]="!canManage || loading || saving || loadFailed"
-  [attr.aria-label]="'workflowUsers.assignedUser' | translate" [attr.aria-busy]="loading || saving">
-  <option [ngValue]="null" disabled>{{ 'workflowGroups.unassigned' | translate }}</option>
-  @if (missingUser) {
-    <option [ngValue]="ownerId" disabled>{{ 'workflowGroups.unknownUser' | translate: {id: ownerId} }}</option>
-  }
-  @for (user of users; track user.userId) {
-    <option [ngValue]="user.userId">{{ userLabel(user) }}</option>
-  }
-</select>
+<mat-form-field class="assignment-field" appearance="outline" subscriptSizing="dynamic">
+  <mat-select [(ngModel)]="selectedUserId" (selectionChange)="change($event.value)"
+    [canSelectNullableOptions]="true" [disabled]="!canManage || loading || saving || loadFailed"
+    [aria-label]="'workflowUsers.assignedUser' | translate" [attr.aria-busy]="loading || saving">
+    <mat-option [value]="null">{{ 'workflowGroups.unassigned' | translate }}</mat-option>
+    @if (missingUser) {
+      <mat-option [value]="assigneeUserId" disabled>{{ 'workflowGroups.unknownUser' | translate: {id: assigneeUserId} }}</mat-option>
+    }
+    @for (user of users; track user.userId) {
+      <mat-option [value]="user.userId">{{ userLabel(user) }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
 @if (loading) { <span class="message" role="status">{{ 'workflowLabels.loading' | translate }}</span> }
 @if (saving) { <span class="message" role="status">{{ 'workflowLabels.saving' | translate }}</span> }
 @if (loadFailed) {

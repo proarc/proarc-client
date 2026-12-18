@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 16px 20px;
+  overflow: auto;
+  border: 1px solid #8884;
+  border-radius: 8px;
+  font: inherit;
+  letter-spacing: inherit;
+}
+button, table, td { font: inherit; letter-spacing: inherit; }
+th, h2, h3 {
+  font-family: inherit;
+  font-size: var(--workflow-heading-size, 16px);
+  font-weight: var(--workflow-heading-weight, 600);
+  letter-spacing: inherit;
+}
+.milestone-header, .jobs-header { display: flex; align-items: center; gap: 10px; }
+.milestone-header {
+  margin-bottom: 16px;
+  h2 { margin: 0; overflow-wrap: anywhere; }
+  > mat-icon { flex-shrink: 0; opacity: .65; }
+}
+.jobs-header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+.job-count { border-radius: 12px; padding: 2px 9px; background: #8882; }
+.hint { white-space: pre-wrap; overflow-wrap: anywhere; }
+.jobs-table { overflow: auto; }
+table { width: 100%; }
+td { overflow-wrap: anywhere; }
+.remove-job-icon { font-size: 32px; width: 32px; height: 32px; }
+.empty { padding: 20px 12px; margin: 0; opacity: .7; }
+@media (max-width: 600px) { :host { padding: 12px; } }

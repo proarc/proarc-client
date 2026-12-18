@@ -1,26 +1,34 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
-import { WorkFlow } from '../../../model/workflow.model';
+import { Task } from '../../../model/workflow.model';
 import { WorkflowGroup } from '../../../model/workflow-group.model';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-workflow-job-group',
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslateModule, MatFormFieldModule, MatSelectModule],
   templateUrl: './workflow-job-group.component.html',
   styles: [`
-    :host { display: block; }
-    select { max-width: 240px; border: 1px solid var(--pa-border); padding: 3px 6px; font-size: 12.5px; }
+    :host { display: block; min-width: 0; }
+    .assignment-field {
+      display: block; width: 100%;
+      --mat-form-field-container-height: 32px;
+      --mat-form-field-container-vertical-padding: 4px;
+      --mat-form-field-container-text-size: 12.5px;
+      --mat-select-trigger-text-size: 12.5px;
+    }
     .message { display: block; max-width: 240px; margin-top: 4px; font-size: 12px; font-weight: 400; }
     [role=alert] { color: var(--app-color-warn); }
   `]
 })
 export class WorkflowJobGroupComponent implements OnChanges, OnDestroy {
-  @Input({required: true}) job!: WorkFlow;
-  @Output() assigned = new EventEmitter<WorkFlow>();
+  @Input({required: true}) task!: Task;
+  @Output() assigned = new EventEmitter<Task>();
   groups: WorkflowGroup[] = [];
   loading = false;
   saving = false;
@@ -32,15 +40,15 @@ export class WorkflowJobGroupComponent implements OnChanges, OnDestroy {
   constructor(private api: ApiService, private auth: AuthService, private translator: TranslateService) {}
 
   get canManage(): boolean { return this.auth.user?.wfCreateJobFunction === true; }
-  get groupId(): number | null { return this.job.groupId ?? null; }
-  get missingGroup(): boolean { return this.groupId !== null && !this.groups.some(group => group.id === this.groupId); }
+  get assigneeGroupId(): number | null { return this.task.assigneeGroupId ?? null; }
+  get missingGroup(): boolean { return this.assigneeGroupId !== null && !this.groups.some(group => group.id === this.assigneeGroupId); }
 
   ngOnChanges(): void {
     this.requests.unsubscribe();
     this.requests = new Subscription();
     this.saving = false;
     this.saveFailed = false;
-    this.selectedGroupId = this.groupId;
+    this.selectedGroupId = this.assigneeGroupId;
     this.load();
   }
 
@@ -60,21 +68,21 @@ export class WorkflowJobGroupComponent implements OnChanges, OnDestroy {
     }));
   }
 
-  change(groupId: number | null): void {
-    if (!this.canManage || this.loading || this.saving || this.loadFailed || groupId === this.groupId) return;
-    if (groupId !== null && !this.groups.some(group => group.id === groupId)) return;
+  change(assigneeGroupId: number | null): void {
+    if (!this.canManage || this.loading || this.saving || this.loadFailed || assigneeGroupId === this.assigneeGroupId) return;
+    if (assigneeGroupId !== null && !this.groups.some(group => group.id === assigneeGroupId)) return;
     this.saving = true;
     this.saveFailed = false;
-    this.requests.add(this.api.setWorkflowJobGroup(this.job, groupId).subscribe({
+    this.requests.add(this.api.setWorkflowTaskGroup(this.task, assigneeGroupId).subscribe({
       next: saved => {
         this.saving = false;
-        this.selectedGroupId = saved.groupId ?? null;
+        this.selectedGroupId = saved.assigneeGroupId ?? null;
         this.assigned.emit(saved);
       },
       error: () => {
         this.saving = false;
         this.saveFailed = true;
-        this.selectedGroupId = this.groupId;
+        this.selectedGroupId = this.assigneeGroupId;
       }
     }));
   }

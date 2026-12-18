@@ -1,26 +1,34 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
-import { WorkFlow } from '../../../model/workflow.model';
+import { Task } from '../../../model/workflow.model';
 import { User } from '../../../model/user.model';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-workflow-job-user',
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslateModule, MatFormFieldModule, MatSelectModule],
   templateUrl: './workflow-job-user.component.html',
   styles: [`
-    :host { display: block; }
-    select { max-width: 240px; border: 1px solid var(--pa-border); padding: 3px 6px; font-size: 12.5px; }
+    :host { display: block; min-width: 0; }
+    .assignment-field {
+      display: block; width: 100%;
+      --mat-form-field-container-height: 32px;
+      --mat-form-field-container-vertical-padding: 4px;
+      --mat-form-field-container-text-size: 12.5px;
+      --mat-select-trigger-text-size: 12.5px;
+    }
     .message { display: block; max-width: 240px; margin-top: 4px; font-size: 12px; font-weight: 400; }
     [role=alert] { color: var(--app-color-warn); }
   `]
 })
 export class WorkflowJobUserComponent implements OnChanges, OnDestroy {
-  @Input({required: true}) job!: WorkFlow;
-  @Output() assigned = new EventEmitter<WorkFlow>();
+  @Input({required: true}) task!: Task;
+  @Output() assigned = new EventEmitter<Task>();
   users: User[] = [];
   loading = false;
   saving = false;
@@ -32,15 +40,15 @@ export class WorkflowJobUserComponent implements OnChanges, OnDestroy {
   constructor(private api: ApiService, private auth: AuthService, private translator: TranslateService) {}
 
   get canManage(): boolean { return this.auth.user?.wfCreateJobFunction === true; }
-  get ownerId(): number | null { return this.job.ownerId ?? null; }
-  get missingUser(): boolean { return this.ownerId !== null && !this.users.some(user => user.userId === this.ownerId); }
+  get assigneeUserId(): number | null { return this.task.assigneeUserId ?? null; }
+  get missingUser(): boolean { return this.assigneeUserId !== null && !this.users.some(user => user.userId === this.assigneeUserId); }
 
   ngOnChanges(): void {
     this.requests.unsubscribe();
     this.requests = new Subscription();
     this.saving = false;
     this.saveFailed = false;
-    this.selectedUserId = this.ownerId;
+    this.selectedUserId = this.assigneeUserId;
     this.load();
   }
 
@@ -65,21 +73,21 @@ export class WorkflowJobUserComponent implements OnChanges, OnDestroy {
     return fullName ? fullName + ' (' + user.name + ')' : user.name;
   }
 
-  change(ownerId: number | null): void {
-    if (!this.canManage || this.loading || this.saving || this.loadFailed || ownerId === this.ownerId) return;
-    if (ownerId === null || !this.users.some(user => user.userId === ownerId)) return;
+  change(assigneeUserId: number | null): void {
+    if (!this.canManage || this.loading || this.saving || this.loadFailed || assigneeUserId === this.assigneeUserId) return;
+    if (assigneeUserId !== null && !this.users.some(user => user.userId === assigneeUserId)) return;
     this.saving = true;
     this.saveFailed = false;
-    this.requests.add(this.api.setWorkflowJobUser(this.job, ownerId).subscribe({
+    this.requests.add(this.api.setWorkflowTaskUser(this.task, assigneeUserId).subscribe({
       next: saved => {
         this.saving = false;
-        this.selectedUserId = saved.ownerId ?? null;
+        this.selectedUserId = saved.assigneeUserId ?? null;
         this.assigned.emit(saved);
       },
       error: () => {
         this.saving = false;
         this.saveFailed = true;
-        this.selectedUserId = this.ownerId;
+        this.selectedUserId = this.assigneeUserId;
       }
     }));
   }

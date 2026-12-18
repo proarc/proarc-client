@@ -11,7 +11,7 @@ import { CurrentUsage, UsageHistory } from '../model/server-usage';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { EMPTY, from, Observable, of, throwError } from 'rxjs';
-import { catchError, concatMap, expand, finalize, map, reduce } from 'rxjs/operators';
+import { catchError, concatMap, expand, finalize, map, reduce, toArray } from 'rxjs/operators';
 import { Configuration } from '../shared/configuration';
 import { ProArc } from '../utils/proarc';
 import { Profile } from '../model/profile.model';
@@ -27,9 +27,10 @@ import { Ocr } from '../model/ocr.model';
 import { Page } from '../model/page.model';
 import { User } from '../model/user.model';
 import { UserDirectoryEntry } from '../model/user-directory-entry.model';
-import { WorkFlow } from '../model/workflow.model';
+import { Task, WorkFlow } from '../model/workflow.model';
 import { WorkflowGroup, WorkflowGroupInput } from '../model/workflow-group.model';
 import { WorkflowLabel, WorkflowLabelInput } from '../model/workflow-label.model';
+import { WorkflowMilestone, WorkflowMilestoneInput, WorkflowMilestoneJob } from '../model/workflow-milestone.model';
 import { Metadata } from '../model/metadata.model';
 import { AudioPagesUpdateHolder } from '../editors/editor-audioPages/editor-audioPages.component';
 import { PageUpdateHolder } from './layout-service';
@@ -1454,31 +1455,23 @@ export class ApiService {
     return this.get('workflow/collaboration/groups').pipe(map(result => this.workflowGroupData<WorkflowGroup>(result)));
   }
 
-  setWorkflowJobGroup(job: WorkFlow, groupId: number | null): Observable<WorkFlow> {
-    const timestamp = job.timestamp instanceof Date ? job.timestamp.getTime() : Number(job.timestamp);
-    const params = new HttpParams().set('jobId', job.id).set('timestamp', timestamp);
-    const request = groupId === null
-      ? this.delete('workflow/collaboration/jobs/group', {jobId: job.id, timestamp})
-      : this.put('workflow/collaboration/jobs/group', params.set('groupId', groupId));
-    return request.pipe(map(result => {
-      const saved = this.workflowGroupData<WorkFlow>(result)[0];
-      if (!saved || saved.id !== job.id || saved.timestamp == null) {
-        throw new Error('Invalid workflow job group response');
-      }
-      return saved;
-    }));
+  setWorkflowTaskGroup(task: Task, groupId: number | null): Observable<Task> {
+    return this.setWorkflowTaskAssignment(task, 'group', 'groupId', groupId);
   }
 
-  setWorkflowJobUser(job: WorkFlow, userId: number): Observable<WorkFlow> {
-    const timestamp = job.timestamp instanceof Date ? job.timestamp.getTime() : Number(job.timestamp);
-    let params = new HttpParams().set('id', job.id).set('ownerId', userId).set('timestamp', timestamp);
-    for (const key of ['label', 'note', 'financed', 'parentId', 'priority', 'state'] as const) {
-      if (job[key] != null) params = params.set(key, job[key]);
-    }
-    return this.put('workflow', params).pipe(map(result => {
-      const saved = this.workflowGroupData<WorkFlow>(result)[0];
-      if (!saved || saved.id !== job.id || saved.timestamp == null || saved.ownerId !== userId) {
-        throw new Error('Invalid workflow job user response');
+  setWorkflowTaskUser(task: Task, userId: number | null): Observable<Task> {
+    return this.setWorkflowTaskAssignment(task, 'user', 'userId', userId);
+  }
+
+  private setWorkflowTaskAssignment(task: Task, kind: 'group' | 'user',
+      field: 'groupId' | 'userId', id: number | null): Observable<Task> {
+    let params = new HttpParams().set('taskId', task.id).set('timestamp', task.timestamp);
+    if (id !== null) params = params.set(field, id);
+    return this.put('workflow/collaboration/tasks/' + kind, params).pipe(map(result => {
+      const saved = this.workflowGroupData<Task>(result)[0];
+      const savedId = kind === 'group' ? saved?.assigneeGroupId : saved?.assigneeUserId;
+      if (!saved || saved.id !== task.id || saved.timestamp == null || (savedId ?? null) !== id) {
+        throw new Error('Invalid workflow task assignment response');
       }
       return saved;
     }));
@@ -1586,6 +1579,86 @@ export class ApiService {
     return response.data;
   }
 
+  getWorkflowMilestones(id?: number): Observable<WorkflowMilestone[]> {
+    return this.get('workflow/collaboration/milestones', id == null ? {} : {id}).pipe(map(result => {
+      const items = this.workflowMilestoneData<WorkflowMilestone>(result);
+      if (id != null && (items.length !== 1 || items[0].id !== id)) throw new Error('Invalid milestone response');
+      return items;
+    }));
+  }
+
+  createWorkflowMilestone(value: WorkflowMilestoneInput): Observable<WorkflowMilestone[]> {
+    return this.post('workflow/collaboration/milestones', this.workflowMilestoneParams(value)).pipe(
+      map(result => this.savedWorkflowMilestone(result)));
+  }
+
+  updateWorkflowMilestone(item: WorkflowMilestone, value: WorkflowMilestoneInput): Observable<WorkflowMilestone[]> {
+    const body = this.workflowMilestoneParams(value).set('id', item.id).set('timestamp', item.timestamp);
+    return this.put('workflow/collaboration/milestones', body).pipe(map(result => this.savedWorkflowMilestone(result, item.id)));
+  }
+
+  deleteWorkflowMilestone(id: number): Observable<WorkflowMilestone[]> {
+    return this.delete('workflow/collaboration/milestones', {id}).pipe(map(result => this.savedWorkflowMilestone(result, id)));
+  }
+
+  getWorkflowMilestoneJobs(milestoneId: number): Observable<WorkflowMilestoneJob[]> {
+    return this.get('workflow/collaboration/milestones/jobs', {milestoneId}).pipe(
+      map(result => this.workflowMilestoneData<WorkflowMilestoneJob>(result)));
+  }
+
+  getWorkflowJobMilestone(jobId: number): Observable<WorkflowMilestone[]> {
+    return this.get('workflow/collaboration/jobs/milestone', {jobId}).pipe(map(result => {
+      const items = this.workflowMilestoneData<WorkflowMilestone>(result);
+      if (items.length > 1) throw new Error('Invalid job milestone response');
+      return items;
+    }));
+  }
+
+  getWorkflowJobDetail(id: number): Observable<WorkFlow> {
+    return this.get('workflow', {id}).pipe(map(result => {
+      const saved = this.workflowMilestoneData<WorkFlow>(result)[0];
+      if (!saved || saved.id !== id || saved.timestamp == null) throw new Error('Invalid job response');
+      return saved;
+    }));
+  }
+
+  setWorkflowJobMilestone(job: {id: number; timestamp: number | Date}, milestoneId: number | null): Observable<WorkFlow> {
+    const timestamp = job.timestamp instanceof Date ? job.timestamp.getTime() : Number(job.timestamp);
+    if (job.timestamp == null || !Number.isFinite(timestamp)) return throwError(() => new Error('Missing job timestamp'));
+    const params = new HttpParams().set('jobId', job.id).set('timestamp', timestamp);
+    const request = milestoneId === null
+      ? this.delete('workflow/collaboration/jobs/milestone', {jobId: job.id, timestamp})
+      : this.put('workflow/collaboration/jobs/milestone', params.set('milestoneId', milestoneId));
+    return request.pipe(map(result => {
+      const saved = this.workflowMilestoneData<WorkFlow>(result)[0];
+      if (!saved || saved.id !== job.id || saved.timestamp == null || (saved.milestoneId ?? null) !== milestoneId) {
+        throw new Error('Invalid job milestone response');
+      }
+      return saved;
+    }));
+  }
+
+  private workflowMilestoneParams(value: WorkflowMilestoneInput): HttpParams {
+    return new HttpParams().set('label', value.label.trim()).set('hint', value.hint || '').set('dueDate', value.dueDate || '');
+  }
+
+  private savedWorkflowMilestone(result: any, id?: number): WorkflowMilestone[] {
+    const items = this.workflowMilestoneData<WorkflowMilestone>(result);
+    if (items.length !== 1 || items[0].id == null || items[0].timestamp == null || (id != null && items[0].id !== id)) {
+      throw new Error('Invalid saved milestone response');
+    }
+    return items;
+  }
+
+  private workflowMilestoneData<T>(result: any): T[] {
+    const response = result?.response;
+    if (response?.status !== 0 || !Array.isArray(response.data)) {
+      throw new Error(response?.errorMessage || response?.dataAsError || 'Invalid workflow milestone response');
+    }
+    return response.data;
+  }
+
+
   getWorkflowProfiles(): Observable<any> {
     return this.get('workflow/profile');
   }
@@ -1612,13 +1685,26 @@ export class ApiService {
     return this.put('workflow/editorJobs', data);
   }
 
-  saveWorkflowTasks(w: any): Observable<any> {
+  saveWorkflowTasks(w: any, assigneeUserId?: number | null): Observable<any> {
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json'
       })
     };
-    return this.put('workflow/editorTasks', w, httpOptions);
+    const payload = this.workflowTaskEditPayload(w);
+    if (assigneeUserId === undefined) return this.put('workflow/editorTasks', payload, httpOptions);
+    return from(w.ids as number[]).pipe(
+      concatMap(id => this.getWorkflowTask(id).pipe(
+        map(result => {
+          const task = this.workflowGroupData<Task>(result)[0];
+          if (!task || task.id !== id || task.timestamp == null) throw new Error('Invalid workflow task response');
+          return task;
+        }),
+        concatMap(task => this.setWorkflowTaskUser(task, assigneeUserId))
+      )),
+      toArray(),
+      concatMap(() => this.put('workflow/editorTasks', payload, httpOptions))
+    );
   }
 
 
@@ -1660,7 +1746,14 @@ export class ApiService {
         'Content-Type': 'application/json'
       })
     };
-    return this.put('workflow/task', w, httpOptions);
+    return this.put('workflow/task', this.workflowTaskEditPayload(w), httpOptions);
+  }
+
+  private workflowTaskEditPayload(task: any): any {
+    const payload = {...task};
+    // Completion is recorded by the server; assignments use the dedicated endpoints.
+    for (const field of ['ownerId', 'ownerName', 'assigneeUserId', 'assigneeGroupId', 'groupId']) delete payload[field];
+    return payload;
   }
 
   addWorflowTask(data: string) {

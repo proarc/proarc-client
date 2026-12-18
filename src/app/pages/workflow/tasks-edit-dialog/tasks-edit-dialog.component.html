@@ -23,8 +23,10 @@
           </mat-select>
         </mat-form-field>
         <mat-form-field>
-          <mat-label>{{ 'desc.user' | translate }}</mat-label>
-          <mat-select [(ngModel)]="ownerId" >
+          <mat-label>{{ 'workflowUsers.assignedUser' | translate }}</mat-label>
+          <mat-select [(ngModel)]="assigneeUserId" [disabled]="auth.user?.wfCreateJobFunction !== true || saving">
+            <mat-option [value]="undefined">{{ 'workflowUsers.keepAssignment' | translate }}</mat-option>
+            <mat-option [value]="null">{{ 'workflowGroups.unassigned' | translate }}</mat-option>
             @for(s of data.users; track $index;) {
               <mat-option [value]="s.userId">{{ s.name }}</mat-option>
             }
@@ -68,7 +70,7 @@
   </div>
 
   <div mat-dialog-actions cdkFocusRegionstart>
-    <button matButton="filled" (click)="onSave()" [disabled]="loadingParameters">{{ 'button.save' | translate }}</button>
+    <button matButton="filled" (click)="onSave()" [disabled]="loadingParameters || saving">{{ 'button.save' | translate }}</button>
     <button matButton (click)="onClose()">{{ 'button.close' | translate }}</button>
   </div>
 </div>

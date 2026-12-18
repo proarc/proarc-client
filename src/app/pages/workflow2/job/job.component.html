@@ -17,23 +17,20 @@
 <div class="app-wf-pagehead">
     <h1>{{ 'workflow.job_detail' | translate }}</h1>
     <div class="app-wf-actions">
-        <button class="app-wf-btn app-wf-warn" id="btnFlag">⚠ Nahlásit k revizi</button>
+        <button type="button" class="app-wf-btn" id="btnConversation" (click)="openConversation()" [disabled]="!job">{{ 'workflowConversation.open' | translate }}@if (unreadConversationCount() > 0) {<span class="conversation-unread" role="status" [attr.aria-label]="'workflowConversation.unread' | translate: {count: unreadConversationCount()}"> · {{ unreadConversationCount() }}</span>}</button>
         <button class="app-wf-btn app-wf-warn" id="btnDiscard">🚫 Vyřadit</button>
     </div>
 </div>
 @if(job) {
 <div class="app-wf-headcard">
-    <span class="app-wf-thumb" [style.backgroundImage]="'url(' + (thumb() | protectedResource | async) + ')'" ><img /></span>
-    <div>
-        <h2>{{ job.label }}</h2>
-        <div class="app-wf-meta">K 12345 · ČNB cnb002345678 · projekt NDK 2026</div>
-    </div>
-    <div class="app-wf-stat">
-        <div>
-            <div class="app-wf-k">Aktuální krok</div>
-            <div class="app-wf-v" id="aktKrokVal" style="color:var(--pa-link)" [title]="job.nextTaskHint">{{ job.nextTaskLabel
-                }}</div>
+    <div class="app-wf-identity">
+        <span class="app-wf-thumb" [style.backgroundImage]="'url(' + (thumb() | protectedResource | async) + ')'" aria-hidden="true"></span>
+        <div class="app-wf-description">
+            <h2>{{ job.label }}</h2>
+            <div class="app-wf-meta">{{ physicalDocument?.signature }} @if (physicalDocument?.signature && physicalDocument?.field001) { · } {{ physicalDocument?.field001 }}</div>
         </div>
+    </div>
+    <div class="app-wf-stat app-wf-job-stat">
         <div>
             <div class="app-wf-k">Stav položky</div>
             <div class="app-wf-v"><span class="app-wf-badge app-wf-b-info" id="stavPolozky">{{ job.state }}</span><span
@@ -49,16 +46,38 @@
                 </select></div>
         </div>
         <div>
-            <div class="app-wf-k">{{ 'workflowGroups.assignedGroup' | translate }}</div>
-            <div class="app-wf-v"><app-workflow-job-group [job]="job" (assigned)="groupAssigned($event)"></app-workflow-job-group></div>
-        </div>
-        <div>
-            <div class="app-wf-k">{{ 'workflowUsers.assignedUser' | translate }}</div>
-            <div class="app-wf-v"><app-workflow-job-user [job]="job" (assigned)="userAssigned($event)"></app-workflow-job-user></div>
+            <div class="app-wf-k">{{ 'workflowMilestones.assignedMilestone' | translate }}</div>
+            <div class="app-wf-v"><app-workflow-job-milestone [job]="job" (assigned)="milestoneAssigned($event)"></app-workflow-job-milestone></div>
         </div>
         <div>
             <div class="app-wf-k">{{ 'workflowLabels.title' | translate }}</div>
             <div class="app-wf-v" id="itemLabels"><app-workflow-job-labels [jobId]="job.id"></app-workflow-job-labels></div>
+        </div>
+    </div>
+    <div class="app-wf-stat app-wf-task-stat">
+        <div>
+            <div class="app-wf-k">Aktuální krok</div>
+            <div class="app-wf-v" id="aktKrokVal" style="color:var(--pa-link)" [title]="currentTask?.profileHint || job.nextTaskHint">{{ currentTask?.profileLabel || job.nextTaskLabel || '—' }}</div>
+        </div>
+        <div>
+            <div class="app-wf-k">{{ 'workflowGroups.assignedGroup' | translate }}</div>
+            <div class="app-wf-v">
+                @if (currentTask; as task) {
+                    <app-workflow-job-group [task]="task" (assigned)="groupAssigned($event)"></app-workflow-job-group>
+                } @else {
+                    &mdash;
+                }
+            </div>
+        </div>
+        <div>
+            <div class="app-wf-k">{{ 'workflowUsers.assignedUser' | translate }}</div>
+            <div class="app-wf-v">
+                @if (currentTask; as task) {
+                    <app-workflow-job-user [task]="task" (assigned)="userAssigned($event)"></app-workflow-job-user>
+                } @else {
+                    &mdash;
+                }
+            </div>
         </div>
     </div>
 </div>
@@ -88,11 +107,13 @@
     <div class="app-wf-timeline" id="timeline">
         @for(task of tasks; track task) {
         <div class="app-wf-tl-step" [class.app-wf-sel]="task.selected" (click)="selectTask(task)">
-            <div><span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.profileName === job.nextTaskId">{{
+            <div><span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.id === currentTask?.id">{{
                     task.closed ? '✓' : task.order}}</span></div>
             <div>
                 <div class="app-wf-tl-name">{{ task.profileLabel }}</div>
-                <div class="app-wf-subtle">Automatický · Systém</div>
+                @if (task.state === 'FINISHED') {
+                <div class="app-wf-subtle">{{ 'workflowUsers.completedBy' | translate }}: {{ task.ownerName || task.ownerId || '—' }}</div>
+                }
             </div>
             <div class="app-wf-tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}<br>Dokončeno {{ task.closed ?
                 (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</div>
@@ -130,11 +151,13 @@
     @if(selectedTask) {
     <div class="app-wf-detailpanel" id="panel">
         <h3>Detail kroku – {{selectedTask?.order}}. {{ selectedTask?.profileLabel }}</h3>
-        <div class="app-wf-dp-done">✓ Dokončil: <b>—</b> · 20.04. 09:02</div>
+        @if (selectedTask.state === 'FINISHED') {
+        <div class="app-wf-dp-done">{{ 'workflowUsers.completedBy' | translate }}: <b>{{ selectedTask.ownerName || selectedTask.ownerId || '—' }}</b> · {{ selectedTask.modified | date : 'dd.MM.yyyy HH:mm' }}</div>
+        }
         <div class="app-wf-dp-kv">
             <span class="app-wf-k">Typ kroku</span><span>Automatický</span>
-            <span class="app-wf-k">Přiřazeno</span><span>—</span>
-            <span class="app-wf-k">Skupina</span><span>Systém</span>
+            <span class="app-wf-k">{{ 'workflowUsers.assignedUser' | translate }}</span><span><app-workflow-job-user [task]="selectedTask" (assigned)="userAssigned($event)"></app-workflow-job-user></span>
+            <span class="app-wf-k">{{ 'workflowGroups.assignedGroup' | translate }}</span><span><app-workflow-job-group [task]="selectedTask" (assigned)="groupAssigned($event)"></app-workflow-job-group></span>
             <span class="app-wf-k">Stav</span><span><span class="app-wf-badge app-wf-b-ok"> {{ selectedTask?.state }}</span></span>
 
             <span class="app-wf-k">Zahájeno</span><span>20.04. 09:02</span>
@@ -184,9 +207,9 @@
             <div>{{ param.displayType }}</div>
             }
         }
-        }   
+        }
         </div>
-        
+
         <div class="app-wf-dp-sec" style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="app-wf-btn app-wf-primary">✓ Dokončit krok</button>
             <button class="app-wf-btn">⏭ Přeskočit krok</button>
@@ -195,7 +218,18 @@
     }
 </div>
 
-<app-workflow-job-conversation [jobId]="job.id" [conversationId]="targetConversationId"></app-workflow-job-conversation>
+
 
 }
 </div>
+
+<ng-template #conversationDialog>
+  <mat-dialog-content>
+    @if (job) {
+      <app-workflow-job-conversation [jobId]="job.id" [jobLabel]="job.label" [conversationId]="targetConversationId" (messagesLoaded)="conversationLoaded($event)" (savingChange)="conversationSavingChanged($event)"></app-workflow-job-conversation>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="app-wf-btn" mat-dialog-close [disabled]="conversationSaving">{{ 'button.close' | translate }}</button>
+  </mat-dialog-actions>
+</ng-template>

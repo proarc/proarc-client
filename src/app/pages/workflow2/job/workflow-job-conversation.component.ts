@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, EventEmitter, Input, Output, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { UserDirectoryEntry } from '../../../model/user-directory-entry.model';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
 import { conversationAuthor } from '../../../utils/conversation';
+import { WorkflowConversationStateService } from '../../../services/workflow-conversation-state.service';
 
 @Component({
   selector: 'app-workflow-job-conversation',
@@ -17,6 +18,11 @@ import { conversationAuthor } from '../../../utils/conversation';
 })
 export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, AfterViewChecked {
   @Input({required: true}) jobId: number;
+  @Input() jobLabel = '';
+  @Output() messagesLoaded = new EventEmitter<number[]>();
+  @Output() savingChange = new EventEmitter<boolean>();
+  private draftUserId: number | null = null;
+  private draftJobId: number | null = null;
   @Input() conversationId: number | null = null;
   targetMissing = false;
   private scrollToTarget = false;
@@ -31,7 +37,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
   private requests = new Subscription();
   private scrollToEnd = false;
 
-  constructor(private api: ApiService, public auth: AuthService) {}
+  constructor(private api: ApiService, public auth: AuthService, private state: WorkflowConversationStateService) {}
 
   ngOnChanges(changes?: SimpleChanges): void {
     if (changes && !changes['jobId']) {
@@ -45,7 +51,9 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
     this.messages = [];
     this.scrollToEnd = false;
     this.users = [];
-    this.draft = '';
+    this.draftUserId = this.auth.user?.userId ?? null;
+    this.draftJobId = this.jobId;
+    this.draft = this.draftUserId !== null ? this.state.getDraft(this.draftUserId, this.jobId) : '';
     this.loading = this.saving = this.loadFailed = this.saveFailed = false;
     if (this.jobId == null) return;
     this.load();
@@ -55,7 +63,17 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
     }));
   }
 
-  ngOnDestroy(): void { this.requests.unsubscribe(); }
+  ngOnDestroy(): void {
+    this.updateDraft(this.draft);
+    this.requests.unsubscribe();
+  }
+
+  updateDraft(text: string): void {
+    this.draft = text;
+    if (this.draftUserId !== null && this.draftJobId !== null) {
+      this.state.setDraft(this.draftUserId, this.draftJobId, text);
+    }
+  }
 
   ngAfterViewChecked(): void {
     if (this.scrollToTarget && this.messageList) {
@@ -79,6 +97,7 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
     this.requests.add(this.api.getWorkflowConversation(this.jobId).subscribe({
       next: messages => {
         this.messages = messages;
+        this.messagesLoaded.emit(messages.map(message => message.id));
         this.loading = false;
         this.scrollToEnd = this.conversationId === null;
         this.scrollToTarget = this.conversationId !== null;
@@ -98,15 +117,17 @@ export class WorkflowJobConversationComponent implements OnChanges, OnDestroy, A
     const comment = this.draft.trim();
     if (!comment || !this.auth.user || this.loading || this.saving || this.loadFailed || this.jobId == null) return;
     this.saving = true;
+    this.savingChange.emit(true);
     this.saveFailed = false;
     this.requests.add(this.api.addWorkflowComment(this.jobId, comment).subscribe({
       next: message => {
         this.messages = [...this.messages, message];
         this.scrollToEnd = true;
-        this.draft = '';
+        this.updateDraft('');
         this.saving = false;
+        this.savingChange.emit(false);
       },
-      error: () => { this.saving = false; this.saveFailed = true; }
+      error: () => { this.saving = false; this.savingChange.emit(false); this.saveFailed = true; }
     }));
   }
 }

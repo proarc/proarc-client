@@ -1,14 +1,16 @@
-<select class="app-wf-prio-sel" [(ngModel)]="selectedGroupId" (ngModelChange)="change($event)"
-  [disabled]="!canManage || loading || saving || loadFailed"
-  [attr.aria-label]="'workflowGroups.assignedGroup' | translate" [attr.aria-busy]="loading || saving">
-  <option [ngValue]="null">{{ 'workflowGroups.unassigned' | translate }}</option>
-  @if (missingGroup) {
-    <option [ngValue]="groupId" disabled>{{ 'workflowGroups.unknownGroup' | translate: {id: groupId} }}</option>
-  }
-  @for (group of groups; track group.id) {
-    <option [ngValue]="group.id">{{ group.label }}</option>
-  }
-</select>
+<mat-form-field class="assignment-field" appearance="outline" subscriptSizing="dynamic">
+  <mat-select [(ngModel)]="selectedGroupId" (selectionChange)="change($event.value)"
+    [canSelectNullableOptions]="true" [disabled]="!canManage || loading || saving || loadFailed"
+    [aria-label]="'workflowGroups.assignedGroup' | translate" [attr.aria-busy]="loading || saving">
+    <mat-option [value]="null">{{ 'workflowGroups.unassigned' | translate }}</mat-option>
+    @if (missingGroup) {
+      <mat-option [value]="assigneeGroupId" disabled>{{ 'workflowGroups.unknownGroup' | translate: {id: assigneeGroupId} }}</mat-option>
+    }
+    @for (group of groups; track group.id) {
+      <mat-option [value]="group.id">{{ group.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
 @if (loading) { <span class="message" role="status">{{ 'workflowLabels.loading' | translate }}</span> }
 @if (saving) { <span class="message" role="status">{{ 'workflowLabels.saving' | translate }}</span> }
 @if (loadFailed) {

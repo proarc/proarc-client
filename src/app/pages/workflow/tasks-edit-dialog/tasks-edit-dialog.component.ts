@@ -1,4 +1,5 @@
 
+import { AuthService } from '../../../services/auth.service';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -27,13 +28,15 @@ export class TaskssEditDialogComponent implements OnInit {
 
   state: string;
   priority: string;
-  ownerId: string;
+  assigneeUserId: number | null | undefined;
+  saving = false;
   isSelectionSameType: boolean;
   parameters: any[] = [];
   loadingParameters = false;
 
   constructor(
     public config: Configuration,
+    public auth: AuthService,
     private api: ApiService,
     private ui: UIService,
     public dialogRef: MatDialogRef<TaskssEditDialogComponent>,
@@ -58,18 +61,7 @@ export class TaskssEditDialogComponent implements OnInit {
   }
 
   onSave() {
-    // const ids = this.data.tasks.filter(i => i.selected).map(p => p.id)
-    // let data = 'ids=' + ids.join('&ids=');
-    // if (this.state) {
-    //   data += `&state=${this.state}`;
-    // }
-    // if (this.priority) {
-    //   data += `&priority=${this.priority}`;
-    // }
-    // if (this.ownerId) {
-    //   data += `&ownerId=${this.ownerId}`;
-    // }
-
+    if (this.saving) return;
     const params: any = {};
     this.parameters.forEach((p: any) => {
       const parameterName = this.getParameterName(p);
@@ -78,24 +70,27 @@ export class TaskssEditDialogComponent implements OnInit {
       }
     })
     
-    // data += `&params=${JSON.stringify(params)}`;
 
     const data = {
       ids: this.data.tasks.filter(i => i.selected).map(p => p.id),
       state: this.state,
       priority: this.priority,
-      ownerId: this.ownerId,
       params: params
     }
       
-      this.api.saveWorkflowTasks(data).subscribe((response: any) => {
+      this.saving = true;
+      this.api.saveWorkflowTasks(data, this.assigneeUserId).subscribe({next: (response: any) => {
+        this.saving = false;
         if (response['response'].errors) {
           console.log('error', response['response'].errors);
           this.ui.showErrorDialogFromObject(response['response'].errors);
           return;
         }
         this.dialogRef.close(true);
-      });
+      }, error: error => {
+        this.saving = false;
+        this.ui.showErrorSnackBar(error.message);
+      }});
   }
 
   private loadParameters(taskId: number) {

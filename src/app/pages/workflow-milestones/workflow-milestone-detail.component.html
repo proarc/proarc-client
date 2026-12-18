@@ -1,0 +1,48 @@
+<header class="milestone-header">
+  <mat-icon aria-hidden="true">flag</mat-icon>
+  <h2>{{ milestone.label }}</h2>
+  @if (loaded) { <span class="job-count">{{ jobs.length }}</span> }
+</header>
+@if (milestone.hint) { <p class="hint">{{ milestone.hint }}</p> }
+<p>{{ 'workflowMilestones.dueDate' | translate }}: {{ milestone.dueDate || ('workflowMilestones.noDueDate' | translate) }}</p>
+<div class="jobs-header">
+  <h3>{{ 'workflowMilestones.jobs' | translate }}</h3>
+  <button mat-stroked-button type="button" (click)="load()" [disabled]="loading || saving || blocked">
+    <mat-icon>refresh</mat-icon>{{ 'workflowMilestones.refresh' | translate }}
+  </button>
+</div>
+@if (loading || saving) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+@if (error) { <p role="alert">{{ error }}</p> }
+@if (loaded) {
+  <div class="jobs-table">
+    <table mat-table [dataSource]="jobs" class="app-striped app-hover" [attr.aria-label]="'workflowMilestones.jobs' | translate">
+      <ng-container matColumnDef="label">
+        <th mat-header-cell *matHeaderCellDef>{{ 'workflowMilestones.jobName' | translate }}</th>
+        <td mat-cell *matCellDef="let job"><a [routerLink]="['/workflow2', job.id]">{{ job.label }}</a></td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef>{{ 'workflowMilestones.jobState' | translate }}</th>
+        <td mat-cell *matCellDef="let job">{{ job.state }}</td>
+      </ng-container>
+      <ng-container matColumnDef="priority">
+        <th mat-header-cell *matHeaderCellDef>{{ 'workflowMilestones.jobPriority' | translate }}</th>
+        <td mat-cell *matCellDef="let job">{{ job.priority }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let job">
+          @if (canManage) {
+            @let removeJobLabel = 'workflowMilestones.removeJob' | translate: {job: job.label, group: milestone.label};
+            <button mat-icon-button color="warn" type="button" (click)="removeJob(job)" [disabled]="loading || saving || blocked"
+              [matTooltip]="removeJobLabel" [attr.aria-label]="removeJobLabel">
+              <mat-icon class="remove-job-icon">close</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+  @if (jobs.length === 0) { <p class="empty">{{ 'workflowMilestones.noJobs' | translate }}</p> }
+}

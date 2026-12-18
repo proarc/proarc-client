@@ -11,6 +11,7 @@ import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { Configuration } from '../../shared/configuration';
 import { conversationId } from '../../utils/conversation';
+import { WorkflowConversationStateService } from '../../services/workflow-conversation-state.service';
 
 function page(first: number, count = 10): WorkflowConversation[] {
   return Array.from({length: count}, (_, index): WorkflowConversation => ({
@@ -251,7 +252,7 @@ describe('Chat rendering and workflow message navigation', () => {
     const api = jasmine.createSpyObj('ApiService', ['getWorkflowConversation', 'getConversationUsers']);
     api.getWorkflowConversation.and.returnValue(of(page(1, 2)));
     api.getConversationUsers.and.returnValue(of([]));
-    const component = new WorkflowJobConversationComponent(api, {user: {userId: 1}} as AuthService);
+    const component = new WorkflowJobConversationComponent(api, {user: {userId: 1}} as AuthService, new WorkflowConversationStateService(api, null));
     component.jobId = 42;
     component.conversationId = 1;
     component.ngOnChanges();

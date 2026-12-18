@@ -1,6 +1,6 @@
 <section class="conversation" aria-labelledby="conversation-title">
   <header>
-    <h2 id="conversation-title">{{ 'workflowConversation.title' | translate }}</h2>
+    <h2 id="conversation-title">{{ 'workflowConversation.title' | translate }}@if (jobLabel) {<span class="job-label">{{ jobLabel }}</span>}</h2>
     <button type="button" class="app-wf-btn" (click)="load()" [disabled]="loading || saving">
       {{ 'workflowConversation.refresh' | translate }}
     </button>
@@ -34,7 +34,7 @@
   @if (auth.user) {
     <form (ngSubmit)="send()">
       <label for="conversation-comment">{{ 'workflowConversation.comment' | translate }}</label>
-      <textarea id="conversation-comment" name="comment" rows="3" [(ngModel)]="draft"
+      <textarea id="conversation-comment" name="comment" rows="3" [ngModel]="draft" (ngModelChange)="updateDraft($event)"
         [disabled]="saving" [placeholder]="'workflowConversation.placeholder' | translate"></textarea>
       @if (saveFailed) {
         <p role="alert">{{ 'workflowConversation.saveFailed' | translate }}</p>

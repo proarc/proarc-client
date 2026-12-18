@@ -1,3 +1,6 @@
+import { WorkflowJobUserComponent } from '../../workflow2/job/workflow-job-user.component';
+import { WorkflowJobGroupComponent } from '../../workflow2/job/workflow-job-group.component';
+import { Task } from '../../../model/workflow.model';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
@@ -35,7 +38,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { UserSettings } from '../../../shared/user-settings';
 
 @Component({
-  imports: [CommonModule, TranslateModule, FormsModule, AngularSplitModule, MatCheckboxModule, 
+  imports: [WorkflowJobUserComponent, WorkflowJobGroupComponent, CommonModule, TranslateModule, FormsModule, AngularSplitModule, MatCheckboxModule,
     MatCardModule, MatFormFieldModule, MatIconModule, MatButtonModule, MatProgressBarModule,
     MatInputModule, MatSelectModule, MatTooltipModule, MatMenuModule, MatPaginatorModule,
     MatTableModule, MatSortModule, UserTableComponent, MaterialEditComponent, RouterModule],
@@ -237,8 +240,8 @@ export class TaskComponent implements OnInit {
     }
 
     if (this.onlyMyTasks) {
-      params += '&ownerId=' + this.auth.getUserId();
-      // params += '&state=READY&ownerId=' + this.auth.getUserId();
+      params += '&assigneeUserId=' + this.auth.getUserId();
+      // params += '&state=READY&assigneeUserId=' + this.auth.getUserId();
     }
 
     const keys: string[] = Object.keys(this.workflowTasksFilters);
@@ -302,6 +305,16 @@ export class TaskComponent implements OnInit {
       this.getParameters();
       this.getMaterial();
     });
+  }
+
+  taskAssignmentSaved(saved: Task): void {
+    for (const task of [this.task, ...(this.tasks || [])]) {
+      if (task?.id === saved.id) {
+        task.assigneeUserId = saved.assigneeUserId ?? null;
+        task.assigneeGroupId = saved.assigneeGroupId ?? null;
+        task.timestamp = saved.timestamp;
+      }
+    }
   }
 
   saveTask() {

@@ -1,0 +1,33 @@
+<h1 mat-dialog-title>{{ (item ? 'workflowMilestones.edit' : 'workflowMilestones.add') | translate }}</h1>
+<form #form="ngForm" (ngSubmit)="save(form)">
+  @if (saving) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+  <div mat-dialog-content>
+    <div class="fields">
+      @if (error) {
+        <p role="alert">{{ error }}</p>
+        @if (item) {
+          <button mat-stroked-button type="button" (click)="reload()" [disabled]="saving">{{ 'workflowMilestones.reloadDraft' | translate }}</button>
+        }
+      }
+      <mat-form-field [appearance]="settings.appearance">
+        <mat-label>{{ 'workflowMilestones.name' | translate }}</mat-label>
+        <input matInput name="label" [(ngModel)]="label" required maxlength="2000" [disabled]="saving" cdkFocusInitial>
+        <mat-error>{{ 'workflowMilestones.nameRequired' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field [appearance]="settings.appearance">
+        <mat-label>{{ 'workflowMilestones.hint' | translate }}</mat-label>
+        <textarea matInput name="hint" [(ngModel)]="hint" rows="3" [disabled]="saving"></textarea>
+      </mat-form-field>
+      <mat-form-field [appearance]="settings.appearance">
+        <mat-label>{{ 'workflowMilestones.dueDate' | translate }}</mat-label>
+        <input matInput type="date" name="dueDate" [(ngModel)]="dueDate" [disabled]="saving" min="0001-01-01" max="9999-12-31">
+        <mat-hint>{{ 'workflowMilestones.optionalDate' | translate }}</mat-hint>
+      </mat-form-field>
+      @if (!validDate) { <p role="alert">{{ 'workflowMilestones.invalidDate' | translate }}</p> }
+    </div>
+  </div>
+  <div mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving">{{ 'button.cancel' | translate }}</button>
+    <button mat-flat-button type="submit" [disabled]="saving || form.invalid || !label.trim() || !validDate">{{ 'button.save' | translate }}</button>
+  </div>
+</form>

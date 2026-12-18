@@ -73,14 +73,20 @@
                                   }
                                 </mat-select>
                               </mat-form-field>
-                              <mat-form-field  class="app-field-col app-field-col-3">
-                                <mat-label>{{ 'desc.user' | translate }}</mat-label>
-                                <mat-select [(ngModel)]="task.ownerId" [placeholder]="task.ownerName">
-                                  @for(s of users; track $index;) {
-                                    <mat-option [value]="s.userId">{{ s.name }}</mat-option>
-                                  }
-                                </mat-select>
+                              <div class="app-field-col app-field-col-3">
+                                <span>{{ 'workflowUsers.assignedUser' | translate }}</span>
+                                <app-workflow-job-user [task]="task" (assigned)="taskAssignmentSaved($event)"></app-workflow-job-user>
+                              </div>
+                              <div class="app-field-col app-field-col-3">
+                                <span>{{ 'workflowGroups.assignedGroup' | translate }}</span>
+                                <app-workflow-job-group [task]="task" (assigned)="taskAssignmentSaved($event)"></app-workflow-job-group>
+                              </div>
+                              @if (task.state === 'FINISHED') {
+                              <mat-form-field class="app-field-col app-field-col-3">
+                                <mat-label>{{ 'workflowUsers.completedBy' | translate }}</mat-label>
+                                <input matInput readonly [value]="task.ownerName || task.ownerId || '—'">
                               </mat-form-field>
+                              }
                               <mat-form-field  class="app-field-col app-field-col-3">
                                 <mat-label>{{ 'workflow.task' | translate }}</mat-label>
                                 <input matInput disabled readonly="true" [value]="task.profileLabel">

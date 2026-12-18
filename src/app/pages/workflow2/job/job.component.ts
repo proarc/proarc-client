@@ -1,5 +1,5 @@
 import { WorkflowJobConversationComponent } from './workflow-job-conversation.component';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../../services/api.service';
@@ -11,6 +11,7 @@ import { UserSettings, UserSettingsService } from '../../../shared/user-settings
 import { WorkFlow, WorkFlowMaterial, Task } from '../../../model/workflow.model';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { FormsModule } from '@angular/forms';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { WfConfiguration } from '../wf-configuration';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,34 +21,47 @@ import { MatInputModule } from '@angular/material/input';
 import { ProtectedResourcePipe } from '../../../shared/protected-resource.pipe';
 import { WorkflowJobLabelsComponent } from './workflow-job-labels.component';
 import { WorkflowJobGroupComponent } from './workflow-job-group.component';
+import { WorkflowJobMilestoneComponent } from './workflow-job-milestone.component';
 import { WorkflowJobUserComponent } from './workflow-job-user.component';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { conversationId } from '../../../utils/conversation';
+import { WorkflowConversationStateService } from '../../../services/workflow-conversation-state.service';
+import { EMPTY, merge, of, Subject, timer } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-job',
-  imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent],
+  imports: [FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
+    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent, WorkflowJobMilestoneComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })
 export class JobComponent {
   private destroyRef = inject(DestroyRef);
   targetConversationId: number | null = null;
+  @ViewChild('conversationDialog', {static: true}) conversationDialog: TemplateRef<unknown>;
+  private dialog = inject(MatDialog);
+  private conversationDialogRef?: MatDialogRef<unknown>;
+
+  readonly unreadConversationCount = signal(0);
+  conversationSaving = false;
+  private conversations = inject(WorkflowConversationStateService);
+  private refreshConversationCount = new Subject<void>();
 
   loading = signal<boolean>(false);
   job: WorkFlow;
-  
+
   materials: WorkFlowMaterial[];
   hasObject: boolean;
   hasMetadata: boolean;
   physicalDocument: any;
   digitalObject: any;
 
-  
+
   tasks: Task[];
   selectedTask: Task;
+  currentTask: Task | undefined;
 
 
   constructor(
@@ -62,11 +76,19 @@ export class JobComponent {
     private api: ApiService,
     private ui: UIService,
     public layout: LayoutService
-  ) { }
+  ) {
+    this.destroyRef.onDestroy(() => this.conversationDialogRef?.close());
+  }
 
   ngOnInit(): void {
+    merge(timer(0, 30000), this.refreshConversationCount).pipe(
+      switchMap(() => this.job && this.auth.user
+        ? this.conversations.unreadCount(this.job.id).pipe(catchError(() => EMPTY)) : of(0)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(count => this.unreadConversationCount.set(count));
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.targetConversationId = conversationId(params.get('conversationId'));
+      if (this.targetConversationId !== null) this.openConversation();
     });
     if (this.wfconfig.inited) {
       this.getJob();
@@ -87,10 +109,41 @@ export class JobComponent {
         return;
       }
       this.job = response.response.data[0];
+      this.refreshConversationCount.next();
+      if (this.targetConversationId !== null) this.openConversation();
       this.getMaterial();
       this.getTasks();
       this.loading.set(false);
     });
+  }
+
+  openConversation(): void {
+    if (!this.job || this.conversationDialogRef) return;
+    const ref = this.dialog.open(this.conversationDialog, {
+      width: '800px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      ariaLabel: this.translator.instant('workflowConversation.title') + ': ' + this.job.label
+    });
+    this.conversationDialogRef = ref;
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.conversationDialogRef = undefined;
+      this.conversationSaving = false;
+      this.refreshConversationCount.next();
+    });
+  }
+
+  conversationLoaded(messageIds: number[]): void {
+    if (!this.job || !this.auth.user || !messageIds.length) return;
+    this.conversations.markLoadedRead(this.job.id, messageIds).pipe(
+      catchError(() => of(undefined)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => this.refreshConversationCount.next());
+  }
+
+  conversationSavingChanged(saving: boolean): void {
+    this.conversationSaving = saving;
+    if (this.conversationDialogRef) this.conversationDialogRef.disableClose = saving;
   }
 
   getMaterial() {
@@ -107,15 +160,25 @@ export class JobComponent {
     });
   }
 
-  groupAssigned(saved: WorkFlow): void {
-    this.job.groupId = saved.groupId ?? null;
-    this.job.timestamp = saved.timestamp;
+  milestoneAssigned(saved: WorkFlow): void {
+    // Assignment responses contain basic Job fields; preserve task/material projections.
+    this.job = {...this.job, ...saved, milestoneId: saved.milestoneId ?? null};
   }
 
-  userAssigned(saved: WorkFlow): void {
-    this.job.ownerId = saved.ownerId;
-    this.job.ownerName = saved.ownerName;
-    this.job.timestamp = saved.timestamp;
+  groupAssigned(saved: Task): void {
+    this.updateTaskAssignment(saved, 'assigneeGroupId');
+  }
+
+  userAssigned(saved: Task): void {
+    this.updateTaskAssignment(saved, 'assigneeUserId');
+  }
+
+  private updateTaskAssignment(saved: Task, field: 'assigneeUserId' | 'assigneeGroupId'): void {
+    const update = (task: Task | undefined) => task?.id === saved.id
+      ? {...task, [field]: saved[field] ?? null, timestamp: saved.timestamp} : task;
+    this.currentTask = update(this.currentTask);
+    this.selectedTask = update(this.selectedTask);
+    this.tasks = this.tasks?.map(task => update(task));
   }
 
   getTasks() {
@@ -130,6 +193,24 @@ export class JobComponent {
         return;
       }
       this.tasks = response.response.data;
+      const taskId = this.job.nextTaskRecordId;
+      // Older job responses expose the task profile without the task record ID.
+      // Resolve the same STARTED/READY ordering used by the API in that case.
+      this.currentTask = taskId != null
+        ? this.tasks.find(task => Number(task.id) === Number(taskId))
+        : this.tasks.filter(task => task.state === 'STARTED' || task.state === 'READY')
+          .sort((a, b) => Number(b.state === 'STARTED') - Number(a.state === 'STARTED')
+            || (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)
+            || Number(a.id) - Number(b.id))[0];
+      if (taskId != null && !this.currentTask) {
+        this.api.getWorkflowTask(taskId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+          if (result.response.errors) {
+            this.ui.showErrorDialogFromObject(result.response.errors);
+            return;
+          }
+          this.currentTask = result.response.data[0];
+        });
+      }
     });
   }
 
@@ -163,7 +244,7 @@ export class JobComponent {
     });
   }
 
-  
+
 
   getParameterName(parameter: any): string {
     return parameter.paramRef || parameter.profileName || '';
@@ -197,7 +278,7 @@ export class JobComponent {
     } else {
       return '';
     }
-    
+
   }
 
 }

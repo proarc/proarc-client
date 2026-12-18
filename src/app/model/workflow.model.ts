@@ -17,6 +17,7 @@ export interface WorkFlowMaterial {
 
 export class WorkFlow {
   groupId?: number | null;
+  milestoneId?: number | null;
   barcode: string;
   created: Date;
   field001: string;
@@ -39,6 +40,7 @@ export class WorkFlow {
   state: string;
   taskDate: Date
   nextTaskId: string;
+  nextTaskRecordId?: number;
   nextTaskHint: string;
   nextTaskLabel: string;
   taskHint: string;
@@ -66,6 +68,8 @@ export class WorkFlow {
 }
 
 export interface Task {
+  assigneeUserId?: number | null;
+  assigneeGroupId?: number | null;
   closed: boolean;
   created: Date;
   id: number;

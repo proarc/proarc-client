@@ -56,6 +56,8 @@ export const routes: Routes = [
             { path: 'workflow2', component: Workflow2Component },
             { path: 'workflow2/groups', loadComponent: () => import('./pages/workflow-groups/workflow-groups.component').then(m => m.WorkflowGroupsComponent) },
             { path: 'workflow2/labels', loadComponent: () => import('./pages/workflow-labels/workflow-labels.component').then(m => m.WorkflowLabelsComponent) },
+            { path: 'workflow2/milestones', loadComponent: () => import('./pages/workflow-milestones/workflow-milestones.component').then(m => m.WorkflowMilestonesComponent) },
+            { path: 'workflow2/milestones/:id', loadComponent: () => import('./pages/workflow-milestones/workflow-milestones.component').then(m => m.WorkflowMilestonesComponent) },
             { path: 'workflow2/:id', component: JobComponent },
 
             { path: 'workflow',

@@ -10,7 +10,8 @@
     "test": "ng test",
     "test.notifications": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.notifications.spec.json --include=src/app/pages/notifications/notifications.spec.ts --include=src/app/pages/notifications/notification-preferences.spec.ts --include=src/app/pages/chat/chat.spec.ts",
     "test.ltp": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.ltp.spec.json --include=src/app/model/documentItem.ltp.spec.ts --include=src/app/pages/process-management/process-management.component.spec.ts",
-    "test.keycloak": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.keycloak.spec.json --include=src/app/services/keycloak-auth.service.spec.ts --include=src/app/shared/bearer.interceptor.spec.ts --include=src/app/pages/login/login.component.spec.ts"
+    "test.keycloak": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.keycloak.spec.json --include=src/app/services/keycloak-auth.service.spec.ts --include=src/app/shared/bearer.interceptor.spec.ts --include=src/app/pages/login/login.component.spec.ts",
+    "test.milestones": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.milestones.spec.json --include=src/app/pages/workflow-milestones/**/*.spec.ts --include=src/app/pages/workflow2/job/workflow-job-milestone.component.spec.ts --include=src/app/pages/workflow2/job/workflow-job-group.component.spec.ts --include=src/app/pages/workflow2/job/workflow-job-user.component.spec.ts --include=src/app/services/workflow-task-assignment.spec.ts --include=src/app/pages/workflow-labels/workflow-labels.spec.ts --include=src/app/pages/workflow-groups/workflow-groups.spec.ts"
   },
   "private": true,
   "dependencies": {
@@ -33,7 +34,7 @@
     "json-6": "^1.1.4",
     "keycloak-js": "^26.2.4",
     "moment": "^2.30.1",
-    "ngx-extended-pdf-viewer": "^23.0.0-alpha.6",
+    "ngx-extended-pdf-viewer": "^23.3.1",
     "ngx-highlightjs": "^12.0.0",
     "ol": "^10.3.1",
     "rxjs": "~7.8.0",

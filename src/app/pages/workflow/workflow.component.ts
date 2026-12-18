@@ -655,7 +655,7 @@ export class WorkFlowComponent implements OnInit {
     if (this.tasksSortDir) {
       params += '&_sortBy=' + (this.tasksSortDir === 'desc' ? '-' : '') + this.tasksSortField;
     }
-    params += '&state=READY&ownerId=' + this.auth.getUserId();
+    params += '&state=READY&assigneeUserId=' + this.auth.getUserId();
     this.api.getWorkflowTasks(params).subscribe((response: any) => {
       if (response['response'].errors) {
         this.ui.showErrorDialogFromObject(response['response'].errors);
