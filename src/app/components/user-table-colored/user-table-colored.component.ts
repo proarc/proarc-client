@@ -108,6 +108,7 @@ export class UserTableColoredComponent {
   
 
   views = signal<TableView[]>([]);
+  view = input<string>('');
   selectedView: string;
 
   constructor(
@@ -121,6 +122,11 @@ export class UserTableColoredComponent {
     private layout: LayoutService) {
     effect(() => {
       this.scrollToLastClicked(this.layout.lastSelectedItem());
+      const iv = this.view();
+      if (iv) {
+        this.loadViews();
+        this.selectView(this.views().find(v => v.name === iv));
+      }
     })
   }
 

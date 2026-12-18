@@ -13,8 +13,10 @@
   </div>
   <div class="app-fxFlex app-oh app-oa-y">
     
-    <app-user-table-colored [withFilters]="true" (sortBy)="sortJobsTable($event)" (selectItem)="jobClick($event)"
+    <app-user-table-colored 
+      [withFilters]="true" (sortBy)="sortJobsTable($event)" (selectItem)="jobClick($event)"
       [initFilters]="workflowJobsFilters"
+      
       (onFilter)="filter($event)" (onFiltersChanged)="selectView($event)"
       (openItem)="openJob($event)" [colsSettingsName]="'columnsWorkFlow'" [items]="jobs"
       [lists]="wfconfig.lists"></app-user-table-colored>
