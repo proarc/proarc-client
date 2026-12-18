@@ -476,7 +476,6 @@ export class UserTableColoredComponent {
 
   loadViews() {
     this.views.set([...this.settings.workflowViews]);
-    console.log(this.views())
   }
 
   saveView() {
@@ -544,5 +543,45 @@ export class UserTableColoredComponent {
       this.sortDirection = view.sort.direction;
     }
     this.onFiltersChanged.emit({filters: view.filters, sort: view.sort});
+  }
+
+  
+  @ViewChild('importViewsInput') importViewsInput: ElementRef;
+  importViews() {
+    this.importViewsInput.nativeElement.value = '';
+    this.importViewsInput.nativeElement.click();
+  }
+
+  uploadFile(event: any) {
+    const files = <Array<File>>event.target.files;
+    if (files.length !== 1) {
+      return;
+    }
+    const file = files[0];
+
+    if (file) {
+      // Read the file
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s: any = reader.result;
+        this.views.set(JSON.parse(s));
+        this.saveViews();
+      };
+      reader.onerror = () => {
+        alert("Error reading the file. Please try again.");
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  exportViews() {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(this.views())], { type: 'text/json;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'proarc_workflow_views.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }

@@ -214,5 +214,14 @@
       <mat-icon>save</mat-icon>
       <span>{{ 'workflowLabels.addView' | translate }}</span>
     </button>
+    <button mat-menu-item (click)="importViews()">
+      <mat-icon>login</mat-icon>
+      <span>{{ 'workflowLabels.import' | translate }}</span>
+    </button>
+    <input style="display: none;" #importViewsInput id="importViews" name="importViews" type="file" (change)="uploadFile($event)" [accept]="'.txt,.json'" />
+    <button mat-menu-item (click)="exportViews()">
+      <mat-icon>logout</mat-icon>
+      <span>{{ 'workflowLabels.export' | translate }}</span>
+    </button>
 
 </mat-menu>
