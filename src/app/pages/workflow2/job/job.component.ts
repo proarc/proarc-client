@@ -1,3 +1,7 @@
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatButtonModule } from '@angular/material/button';
+import { NewMetadataDialogComponent } from '../../../dialogs/new-metadata-dialog/new-metadata-dialog.component';
+import { CatalogDialogComponent } from '../../../dialogs/catalog-dialog/catalog-dialog.component';
 import { WorkflowJobConversationComponent } from './workflow-job-conversation.component';
 import { Component, DestroyRef, inject, signal, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -32,7 +36,7 @@ import { catchError, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-job',
-  imports: [FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
+  imports: [MatTooltipModule, MatButtonModule, FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
     WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent, WorkflowJobMilestoneComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
@@ -48,6 +52,13 @@ export class JobComponent {
   conversationSaving = false;
   private conversations = inject(WorkflowConversationStateService);
   private refreshConversationCount = new Subject<void>();
+
+  metadataSaving = false;
+  metadataDialogOpen = false;
+
+  get canEditMetadata(): boolean {
+    return !!this.physicalDocument && this.auth.user?.wfCreateJobFunction === true;
+  }
 
   loading = signal<boolean>(false);
   job: WorkFlow;
@@ -157,6 +168,71 @@ export class JobComponent {
       this.digitalObject = this.materials.find(m => m.type === 'DIGITAL_OBJECT');
       this.physicalDocument = this.materials.find(m => m.type === 'PHYSICAL_DOCUMENT');
       this.hasMetadata = !!this.physicalDocument;
+    });
+  }
+
+  editMetadata(editorType: 'metadata' | 'mods'): void {
+    if (!this.canEditMetadata || this.metadataSaving || this.metadataDialogOpen) return;
+    const material = this.physicalDocument;
+    this.metadataDialogOpen = true;
+    const ref = this.dialog.open(NewMetadataDialogComponent, {
+      disableClose: true,
+      height: '90%',
+      width: '680px',
+      panelClass: ['app-new-metadata-dialog', 'app-form-view-' + this.settings.appearance],
+      data: {
+        title: 'dialog.newMetadata.title_edit',
+        isWorkFlow: true,
+        isWorkFlowMaterial: true,
+        jobId: this.job.id,
+        model: this.job.model,
+        timestamp: this.job.timestamp,
+        content: material.metadata,
+        selectedProfile: this.job.profileName,
+        editorType
+      }
+    });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      this.metadataDialogOpen = false;
+      if (result?.mods && this.physicalDocument === material) {
+        this.saveMetadata(material, result.mods);
+      }
+    });
+  }
+
+  loadMetadataFromCatalog(): void {
+    if (!this.canEditMetadata || this.metadataSaving || this.metadataDialogOpen) return;
+    const material = this.physicalDocument;
+    this.metadataDialogOpen = true;
+    const ref = this.dialog.open(CatalogDialogComponent, {
+      data: {type: 'full'},
+      width: '1200px',
+      panelClass: ['app-dialog-catalog', 'app-form-view-' + this.settings.appearance]
+    });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      this.metadataDialogOpen = false;
+      if (result?.mods && this.physicalDocument === material) {
+        this.saveMetadata(material, result.mods);
+      }
+    });
+  }
+
+  private saveMetadata(material: any, metadata: string): void {
+    this.metadataSaving = true;
+    this.api.saveWorkflowMaterial({...material, metadata}).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.metadataSaving = false;
+        if (response.response.errors) {
+          this.ui.showErrorDialogFromObject(response.response.errors);
+          return;
+        }
+        this.physicalDocument = response.response.data[0];
+        this.getJob();
+      },
+      error: () => {
+        this.metadataSaving = false;
+        this.ui.showErrorSnackBar(this.translator.instant('workflow.materialSaveError'));
+      }
     });
   }
 

@@ -155,6 +155,11 @@ export class NewMetadataDialogComponent implements OnInit {
 
     this.tmpl.getTemplate(standard, this.data.model).subscribe((tmpl: any) => {
       this.metadata = new Metadata(this.data.pid, this.data.model, xml, this.data.timestamp, standard, tmpl, this.userSettings);
+      if (this.canSwitchEditor && this.data.editorType === 'mods') {
+        this.modsXml = xml;
+        this.displayXml = xml;
+        this.editorType = 'mods';
+      }
       // setTimeout(() => {
       // this.metadata.expandRequired();
       // }, 100);

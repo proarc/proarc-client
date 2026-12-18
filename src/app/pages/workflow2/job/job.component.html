@@ -83,7 +83,16 @@
 </div>
 
 <div class="app-wf-panel">
-    <div class="app-wf-ph">Bibliografické údaje</div>
+    <div class="app-wf-ph app-wf-bibliography-heading">
+        <span>Bibliografické údaje</span>
+        @if (canEditMetadata) {
+        <div class="app-wf-actions">
+            <button type="button" mat-icon-button (click)="editMetadata('metadata')" [disabled]="metadataSaving || metadataDialogOpen" [matTooltip]="'editor.toolbar.editor_metadata' | translate" [attr.aria-label]="'editor.toolbar.editor_metadata' | translate"><mat-icon svgIcon="mods"></mat-icon></button>
+            <button type="button" mat-icon-button (click)="editMetadata('mods')" [disabled]="metadataSaving || metadataDialogOpen" [matTooltip]="'editor.toolbar.editor_mods' | translate" [attr.aria-label]="'editor.toolbar.editor_mods' | translate"><mat-icon>edit</mat-icon></button>
+            <button type="button" mat-icon-button (click)="loadMetadataFromCatalog()" [disabled]="metadataSaving || metadataDialogOpen" [matTooltip]="'button.loadMetadataFromCatalog' | translate" [attr.aria-label]="'button.loadMetadataFromCatalog' | translate"><mat-icon>local_library</mat-icon></button>
+        </div>
+        }
+    </div>
     <div class="app-wf-pb">
         <div class="app-wf-bib-grid">
             <span class="app-wf-k">Název</span><span>{{ physicalDocument?.label }}</span>
