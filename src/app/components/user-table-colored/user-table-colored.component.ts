@@ -150,12 +150,12 @@ export class UserTableColoredComponent {
       });
       this.displayedColumns = [];
       if (this.settings.colsEditModeParent && this.layout.selectedParentItem?.model) {
-        this.selectedColumns = this.settings.colsEditingRepo[this.layout.selectedParentItem.model].filter(c => c.selected && !this.displayedColumns.includes(c.field));
+        this.selectedColumns = this.settings.colsEditingRepo[this.layout.selectedParentItem.model].filter(c => c.selected && !this.selectedColumns.find(sc => sc.field === c.field));
 
       } else {
         this.selectedColumns = [];
         models.forEach(model => {
-          const f = this.settings.colsEditingRepo[model].filter(c => c.selected && !this.displayedColumns.includes(c.field));
+          const f = this.settings.colsEditingRepo[model].filter(c => c.selected && !this.selectedColumns.find(sc => sc.field === c.field));
           this.selectedColumns.push(...f);
         });
       }
@@ -163,7 +163,8 @@ export class UserTableColoredComponent {
       const colsSettings: TableColumn[] = Utils.clone(this.settings[colsSettingsName]);
       this.selectedColumns = colsSettings.filter(c => c.selected);
     }
-
+    
+    this.selectedColumns.push({ field: 'actions', selected: true, width: 100, type: 'action' });
     this.displayedColumns = this.selectedColumns.map(c => c.field);
     this.selectedColumns.forEach(c => {
       // Older saved settings used a plain string column for resource types.
@@ -312,8 +313,8 @@ export class UserTableColoredComponent {
       // stop on dblclick
       return;
     }
-    // this.selectItem.emit({ item, event, idx })
     this.expandItem(item)
+    // this.selectItem.emit({ item, event, idx })
   }
 
   onOpenItem(item: TableItem, event: MouseEvent) {

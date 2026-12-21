@@ -24,11 +24,17 @@ import { WorkflowJobUserComponent } from './workflow-job-user.component';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { conversationId } from '../../../utils/conversation';
+import { AngularSplitModule } from 'angular-split';
+
+import {MatExpansionModule} from '@angular/material/expansion';
 
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent],
+    AngularSplitModule, MatExpansionModule,
+    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, 
+    MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, 
+    WorkflowJobGroupComponent, WorkflowJobUserComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })
@@ -38,6 +44,8 @@ export class JobComponent {
 
   loading = signal<boolean>(false);
   job: WorkFlow;
+
+  readonly panelOpenState = signal(true);
   
   materials: WorkFlowMaterial[];
   hasObject: boolean;
@@ -130,6 +138,11 @@ export class JobComponent {
         return;
       }
       this.tasks = response.response.data;
+
+      const t = this.tasks.find(t => t.profileName === this.job.nextTaskId);
+      if (t) {
+        this.selectTask(t);
+      }
     });
   }
 

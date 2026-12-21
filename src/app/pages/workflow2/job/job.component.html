@@ -64,8 +64,11 @@
 </div>
 
 <div class="app-wf-panel">
-    <div class="app-wf-ph">Bibliografické údaje</div>
-    <div class="app-wf-pb">
+    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)" expanded="true">
+        <mat-expansion-panel-header class="app-wf-ph">
+        <mat-panel-title> Bibliografické údaje</mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="app-wf-pb">
         <div class="app-wf-bib-grid">
             <span class="app-wf-k">Název</span><span>{{ physicalDocument?.label }}</span>
             <span class="app-wf-k">Rok vydání</span><span>{{ physicalDocument?.year }}</span>
@@ -82,50 +85,33 @@
             <span class="app-wf-k">Datum poslední úpravy</span><span></span>
         </div>
     </div>
+    </mat-expansion-panel>
+    
 </div>
 
 <div class="app-wf-layout">
+    <as-split direction="horizontal">
+          <as-split-area [size]="60">
     <div class="app-wf-timeline" id="timeline">
         @for(task of tasks; track task) {
         <div class="app-wf-tl-step" [class.app-wf-sel]="task.selected" (click)="selectTask(task)">
-            <div><span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.profileName === job.nextTaskId">{{
-                    task.closed ? '✓' : task.order}}</span></div>
+            <div>
+                <span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.profileName === job.nextTaskId">{{
+                    task.closed ? '✓' : task.order}}</span>
+            </div>
             <div>
                 <div class="app-wf-tl-name">{{ task.profileLabel }}</div>
-                <div class="app-wf-subtle">Automatický · Systém</div>
             </div>
-            <div class="app-wf-tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}<br>Dokončeno {{ task.closed ?
-                (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</div>
+            <div class="app-wf-tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}</div>
+            <div><span class="app-wf-badge">Dokončeno {{ task.closed ?
+                (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</span></div>
             <div><span [class]="'app-wf-badge app-wf-b-' + task.state">{{ task.state }}</span></div>
         </div>
         }
-        <!-- <div class="app-wf-tl-step">
-      <div><span class="app-wf-tl-num app-wf-done">✓</span></div>
-      <div><div class="app-wf-tl-name">Kontrola duplicit v Registru digitalizace</div><div class="app-wf-subtle">Automatický · Systém</div></div>
-      <div class="app-wf-tl-times">Zahájeno 20.04. 09:02<br>Dokončeno 20.04. 09:03</div>
-      <div><span class="app-wf-badge app-wf-b-ok">Dokončeno</span></div></div><div class="app-wf-tl-step">
-      <div><span class="app-wf-tl-num app-wf-done">✓</span></div>
-      <div><div class="app-wf-tl-name">Kontrola v SDNNT</div><div class="app-wf-subtle">Automatický · Systém</div></div>
-      <div class="app-wf-tl-times">Zahájeno 20.04. 09:03<br>Dokončeno 20.04. 09:04</div>
-      <div><span class="app-wf-badge app-wf-b-ok">Dokončeno</span></div></div><div class="app-wf-tl-step">
-      <div><span class="app-wf-tl-num app-wf-done">✓</span></div>
-      <div><div class="app-wf-tl-name">Kontrola v Souborném katalogu</div><div class="app-wf-subtle">Automatický · Systém</div></div>
-      <div class="app-wf-tl-times">Zahájeno 20.04. 09:04<br>Dokončeno 20.04. 09:04</div>
-      <div><span class="app-wf-badge app-wf-b-ok">Dokončeno</span></div></div><div class="app-wf-tl-step">
-      <div><span class="app-wf-tl-num app-wf-cur">5</span></div>
-      <div><div class="app-wf-tl-name">Návrh licence a zpřístupnění</div><div class="app-wf-subtle">Poloautomatický · Kurátoři DK · Lucie Benešová</div></div>
-      <div class="app-wf-tl-times">Zahájeno 24.04. 09:01<br>Dokončeno —</div>
-      <div><span class="app-wf-badge app-wf-b-info">Probíhá</span></div></div><div class="app-wf-tl-step">
-      <div><span class="app-wf-tl-num ">6</span></div>
-      <div><div class="app-wf-tl-name">Rekatalogizace<span class="app-wf-tl-opt">volitelný</span></div><div class="app-wf-subtle">Manuální · Katalogizátoři</div></div>
-      <div class="app-wf-tl-times">Zahájeno —<br>Dokončeno —</div>
-      <div><span class="app-wf-badge app-wf-b-wait">Čeká</span></div></div><div class="app-wf-tl-step">
-      <div><span class="app-wf-tl-num ">7</span></div>
-      <div><div class="app-wf-tl-name">Odeslání k přípravě do digitalizace</div><div class="app-wf-subtle">Manuální · Kurátoři DK</div></div>
-      <div class="app-wf-tl-times">Zahájeno —<br>Dokončeno —</div>
-      <div><span class="app-wf-badge app-wf-b-wait">Čeká</span></div></div> -->
 
     </div>
+    </as-split-area>
+    <as-split-area [size]="40">
 
     @if(selectedTask) {
     <div class="app-wf-detailpanel" id="panel">
@@ -193,6 +179,8 @@
         </div>
     </div>
     }
+    </as-split-area>
+    </as-split>
 </div>
 
 <app-workflow-job-conversation [jobId]="job.id" [conversationId]="targetConversationId"></app-workflow-job-conversation>
