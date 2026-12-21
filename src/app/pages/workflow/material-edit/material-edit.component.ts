@@ -28,6 +28,8 @@ export class MaterialEditComponent implements OnInit {
 
   @Input() material: any;
   @Input() workflow: WorkFlow;
+  @Input() isV2: boolean;
+
   saving = false;
   catalogOpen = false;
 

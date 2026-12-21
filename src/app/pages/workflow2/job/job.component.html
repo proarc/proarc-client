@@ -70,9 +70,7 @@
             <mat-expansion-panel-header class="app-wf-ph">
             <mat-panel-title> {{ material.profileLabel }} </mat-panel-title>
             </mat-expansion-panel-header>
-            <div class="app-wf-pb">
-            <app-material-edit [material]="material" [workflow]="job" (onRefresh)="getJob()"></app-material-edit>
-            </div>
+            <app-material-edit [isV2]="true" [material]="material" [workflow]="job" (onRefresh)="getJob()"></app-material-edit>
         </mat-expansion-panel>
     }
     
@@ -124,11 +122,6 @@
             <ul>
                 <li>Bez nalezené duplicity</li>
             </ul>
-        </div>
-
-        <div class="app-wf-dp-sec"><div class="app-wf-t">Úkony</div>
-            <label class="app-wf-dp-check"><input type="checkbox" id="chkRozvazani"> Rozvázání</label>
-            <label class="app-wf-dp-check"><input type="checkbox" id="chkRozrezani"> Rozřezání</label>
         </div>
 
         <div class="app-wf-dp-sec"><div class="app-wf-t">Parametry</div>
