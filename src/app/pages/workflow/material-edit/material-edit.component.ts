@@ -19,7 +19,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { UserSettings } from '../../../shared/user-settings';
 
 @Component({
-  imports: [TranslateModule, FormsModule, MatIconModule, MatProgressBarModule, MatTooltipModule, MatInputModule, MatButtonModule, MatRadioModule, MatFormFieldModule, MatSelectModule],
+  imports: [TranslateModule, FormsModule, MatIconModule, MatProgressBarModule, 
+    MatTooltipModule, MatInputModule, MatButtonModule, MatRadioModule, 
+    MatFormFieldModule, MatSelectModule],
   selector: 'app-material-edit',
   templateUrl: './material-edit.component.html',
   styleUrls: ['./material-edit.component.scss']

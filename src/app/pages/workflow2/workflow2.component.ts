@@ -50,7 +50,7 @@ export class Workflow2Component {
   
   actions = [
       {
-        icon: 'add',
+        icon: 'library_add',
         tooltip: 'workflow.create_new_subjob',
         //color: 'var(--app-color-warn)',
         condition: (job: WorkFlow) => this.canAddSubJob(job),
@@ -78,7 +78,6 @@ export class Workflow2Component {
   }
 
   canAddSubJob(j: WorkFlow): boolean {
-    //return true;
      const selectedProfile = this.wfconfig.profiles.find(p => p.name === j.profileName);
     return selectedProfile && this.auth.user.wfCreateJobFunction && selectedProfile.subjob && selectedProfile.subjob.length > 0;
   }
@@ -112,10 +111,6 @@ export class Workflow2Component {
 
   getWorkflow() {
     this.loading.set(true);
-    // let id = this.route.snapshot.params['id'] ? parseInt(this.route.snapshot.params['id']) : null;
-    // if (keepSelection) {
-    //   id = this.selectedJob.id;
-    // }
     this.jobs = [];
     let params = '?';
     params += '_sortBy=' + (this.workflowJobsSort.direction === 'desc' ? '-' : '') + this.workflowJobsSort.active;
@@ -149,28 +144,6 @@ export class Workflow2Component {
       return false;
     }
     return p.subjob && p.subjob.length > 0;
-  }
-
-  selectSubJob(e: {path: string, item: any}) {
-
-    // const job: WorkFlow = <WorkFlow>e.item;
-    // this.selectedSubJob = job;
-    // this.activeJob = job;
-    
-    // this.selectedSubJobProfile = this.profiles.find(p => p.name === job.profileName);
-    // console.log(this.selectedSubJobProfile)
-    // if (!job.childrenLoaded) {
-    //   //this.getSubJobs(job);
-    // }
-
-
-    // this.getMaterial();
-    // this.getTasks();
-
-  }
-
-  loadViews() {
-
   }
 
   selectView(e: { filters: {[field: string]: string}, sort: Sort}) {

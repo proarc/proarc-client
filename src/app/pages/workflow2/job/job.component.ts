@@ -130,9 +130,6 @@ export class JobComponent {
 
   getTasks() {
     let params = '?jobId=' + this.job.id;
-    // if (this.tasksSortDir) {
-    //   params += '&_sortBy=' + (this.tasksSortDir === 'desc' ? '-' : '') + this.tasksSortField;
-    // }
 
     this.api.getWorkflowTasks(params).subscribe((response: any) => {
       if (response['response'].errors) {
@@ -178,7 +175,6 @@ export class JobComponent {
     });
   }
 
-  
 
   getParameterName(parameter: any): string {
     return parameter.paramRef || parameter.profileName || '';
