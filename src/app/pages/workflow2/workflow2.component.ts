@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { Sort } from '@angular/material/sort';
-import { WorkFlow } from '../../model/workflow.model';
+import { WorkFlow, WorkFlowProfile } from '../../model/workflow.model';
 import { LayoutService } from '../../services/layout-service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -17,6 +17,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { Utils } from '../../utils/utils';
 import { FormsModule } from '@angular/forms';
+import { NewObjectData, NewObjectDialogComponent } from '../../dialogs/new-object-dialog/new-object-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { NewMetadataDialogComponent } from '../../dialogs/new-metadata-dialog/new-metadata-dialog.component';
 
 @Component({
   selector: 'app-workflow2',
@@ -44,11 +47,21 @@ export class Workflow2Component {
 
   views = signal<{name: string, filters: { [field: string]: string }}[]>([]);
   selectedView: {name: string, filters: { [field: string]: string }};
+  
+  actions = [
+      {
+        icon: 'add',
+        tooltip: 'workflow.create_new_subjob',
+        //color: 'var(--app-color-warn)',
+        condition: (job: WorkFlow) => this.canAddSubJob(job),
+        action: (job: WorkFlow) => this.createSubJob(job)
+      }
+    ];
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    //private dialog: MatDialog,
+    private dialog: MatDialog,
     private translator: TranslateService,
     public auth: AuthService,
     private config: Configuration,
@@ -63,6 +76,13 @@ export class Workflow2Component {
   ngOnInit(): void {
     this.getWorkflowProfiles();
   }
+
+  canAddSubJob(j: WorkFlow): boolean {
+    //return true;
+     const selectedProfile = this.wfconfig.profiles.find(p => p.name === j.profileName);
+    return selectedProfile && this.auth.user.wfCreateJobFunction && selectedProfile.subjob && selectedProfile.subjob.length > 0;
+  }
+  
 
   getWorkflowProfiles() {
 
@@ -158,5 +178,61 @@ export class Workflow2Component {
     this.workflowJobsSort = { active: e.sort.active, direction: e.sort.direction };
     this.getWorkflow();
   }
+
+  createSubJob(job: WorkFlow) {
+    const jobProfile = this.wfconfig.profiles.find(p => p.name === job.profileName);
+    const profiles = this.wfconfig.profiles.filter(p => jobProfile.subjob.find(sj => sj.name === p.name));
+    this.createJob(profiles, profiles[0], job.id)
+  }
+
+  createJob(profiles: WorkFlowProfile[], profile: WorkFlowProfile, parentId: number) {
+    
+      const models: string[] = profiles.map(p => p.name)
+  
+      const data: NewObjectData = {
+        profiles: profiles,
+        profile: profile,
+        models: models,
+        model: models[0],
+        parentId: parentId,
+        customPid: false,
+        parentPid: null,
+        fromNavbar: false,
+        isJob: true
+      }
+      const dialogRef1 = this.dialog.open(NewObjectDialogComponent, {
+        id: 'NewObjectDialogComponent',
+        data: data,
+        width: '680px',
+        panelClass: ['app-dialog-new-object', 'app-form-view-' + this.settings.appearance]
+      });
+      dialogRef1.afterClosed().subscribe((result: any) => {
+        if (result && result['data']) {
+          this.api.getWorkflowMods(result.data.id, result.data.model).subscribe(mods => {
+            const dialogRef = this.dialog.open(NewMetadataDialogComponent, {
+              id: 'NewMetadataDialogComponent',
+              disableClose: true,
+              height: '90%',
+              width: '680px',
+              panelClass: ['app-new-metadata-dialog', 'app-form-view-' + this.settings.appearance],
+              data: {
+                isWorkFlow: true,
+                jobId: result.data.id,
+                model: result.data.model,
+                timestamp: result.data.timestamp,
+                content: mods.record.content,
+                selectedProfile: result.data.profileName
+              }
+            });
+            dialogRef.afterClosed().subscribe(res => {
+              if (res?.item) {
+                this.getWorkflow();
+              }
+            });
+  
+          });
+        }
+      });
+    }
 
 }

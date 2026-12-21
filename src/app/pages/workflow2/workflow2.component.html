@@ -11,14 +11,33 @@
     </div>
     
   </div>
+  <div class="app-fxLayout app-row app-center-v app-gap-4 app-breadcrumbsbar">
+    <button (click)="getWorkflow()" mat-icon-button [title]="'button.refresh' | translate"><mat-icon>sync</mat-icon></button>
+    <!-- @if (auth.user.wfCreateJobFunction && selectedProfile && selectedProfile.subjob && selectedProfile.subjob.length > 0) {
+      <button mat-button (click)="createSubJob(selectedJob)">{{ "workflow.create_new_subjob" | translate }}</button>
+    } -->
+    @if (auth.user.wfCreateJobFunction) {
+      <button (click)="createJob(wfconfig.profiles, wfconfig.profiles[0], -1)" mat-button>{{'workflow.create_new' | translate }}</button>
+    }
+    <!-- @if (selectedProfile) {
+      <button mat-button [disabled]="hasObject" [matMenuTriggerFor]="object_menu">{{ "workflow.create_new_object" | translate }}</button>
+      <mat-menu #object_menu="matMenu">
+        @for(model of selectedProfile.models; track $index;) {
+          <button mat-menu-item (click)="createNewObject(model.name)">{{ 'model.' + model.name | translate}}</button>
+        }
+      </mat-menu>
+    } -->
+  </div>
   <div class="app-fxFlex app-oh app-oa-y">
     
     <app-user-table-colored 
-      [withFilters]="true" (sortBy)="sortJobsTable($event)" (selectItem)="jobClick($event)"
+      [withFilters]="true" (sortBy)="sortJobsTable($event)" 
+      (selectItem)="jobClick($event)"
       [initFilters]="workflowJobsFilters"
-      
-      (onFilter)="filter($event)" (onFiltersChanged)="selectView($event)"
-      (openItem)="openJob($event)" [colsSettingsName]="'columnsWorkFlow'" [items]="jobs"
+      (onFilter)="filter($event)" 
+      (onFiltersChanged)="selectView($event)"
+      (openItem)="openJob($event)" 
+      [colsSettingsName]="'columnsWorkFlow'" [items]="jobs" [actions]="actions"
       [lists]="wfconfig.lists"></app-user-table-colored>
 
   </div>

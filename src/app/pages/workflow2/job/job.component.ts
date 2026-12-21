@@ -33,10 +33,18 @@ import { conversationId } from '../../../utils/conversation';
 import { WorkflowConversationStateService } from '../../../services/workflow-conversation-state.service';
 import { EMPTY, merge, of, Subject, timer } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
+import { AngularSplitModule } from 'angular-split';
+
+import {MatExpansionModule} from '@angular/material/expansion';
+import { MaterialEditComponent } from '../../workflow/material-edit/material-edit.component';
 
 @Component({
   selector: 'app-job',
-  imports: [MatTooltipModule, MatButtonModule, FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
+  imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
+    AngularSplitModule, MatExpansionModule,
+    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent,
+    WorkflowJobGroupComponent, WorkflowJobUserComponent, MaterialEditComponent], MatTooltipModule, MatButtonModule, FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
     WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent, WorkflowJobMilestoneComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
@@ -62,6 +70,8 @@ export class JobComponent {
 
   loading = signal<boolean>(false);
   job: WorkFlow;
+
+  readonly panelOpenState = signal(true);
 
   materials: WorkFlowMaterial[];
   hasObject: boolean;
@@ -167,6 +177,7 @@ export class JobComponent {
       this.hasObject = !!this.materials.find(m => m.type === 'DIGITAL_OBJECT')?.pid;
       this.digitalObject = this.materials.find(m => m.type === 'DIGITAL_OBJECT');
       this.physicalDocument = this.materials.find(m => m.type === 'PHYSICAL_DOCUMENT');
+      this.physicalDocument = this.materials.find(m => m.type === 'PHYSICAL_DOCUMENT');
       this.hasMetadata = !!this.physicalDocument;
     });
   }
@@ -269,23 +280,10 @@ export class JobComponent {
         return;
       }
       this.tasks = response.response.data;
-      const taskId = this.job.nextTaskRecordId;
-      // Older job responses expose the task profile without the task record ID.
-      // Resolve the same STARTED/READY ordering used by the API in that case.
-      this.currentTask = taskId != null
-        ? this.tasks.find(task => Number(task.id) === Number(taskId))
-        : this.tasks.filter(task => task.state === 'STARTED' || task.state === 'READY')
-          .sort((a, b) => Number(b.state === 'STARTED') - Number(a.state === 'STARTED')
-            || (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)
-            || Number(a.id) - Number(b.id))[0];
-      if (taskId != null && !this.currentTask) {
-        this.api.getWorkflowTask(taskId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
-          if (result.response.errors) {
-            this.ui.showErrorDialogFromObject(result.response.errors);
-            return;
-          }
-          this.currentTask = result.response.data[0];
-        });
+
+      const t = this.tasks.find(t => t.profileName === this.job.nextTaskId);
+      if (t) {
+        this.selectTask(t);
       }
     });
   }
