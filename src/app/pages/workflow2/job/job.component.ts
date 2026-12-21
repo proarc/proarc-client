@@ -27,14 +27,15 @@ import { conversationId } from '../../../utils/conversation';
 import { AngularSplitModule } from 'angular-split';
 
 import {MatExpansionModule} from '@angular/material/expansion';
+import { MaterialEditComponent } from '../../workflow/material-edit/material-edit.component';
 
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
     AngularSplitModule, MatExpansionModule,
-    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, 
-    MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, 
-    WorkflowJobGroupComponent, WorkflowJobUserComponent],
+    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent,
+    WorkflowJobGroupComponent, WorkflowJobUserComponent, MaterialEditComponent],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })
@@ -110,6 +111,7 @@ export class JobComponent {
       this.materials = response.response.data;
       this.hasObject = !!this.materials.find(m => m.type === 'DIGITAL_OBJECT')?.pid;
       this.digitalObject = this.materials.find(m => m.type === 'DIGITAL_OBJECT');
+      this.physicalDocument = this.materials.find(m => m.type === 'PHYSICAL_DOCUMENT');
       this.physicalDocument = this.materials.find(m => m.type === 'PHYSICAL_DOCUMENT');
       this.hasMetadata = !!this.physicalDocument;
     });

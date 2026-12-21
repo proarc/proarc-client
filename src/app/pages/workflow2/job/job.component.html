@@ -64,28 +64,17 @@
 </div>
 
 <div class="app-wf-panel">
-    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)" expanded="true">
-        <mat-expansion-panel-header class="app-wf-ph">
-        <mat-panel-title> Bibliografické údaje</mat-panel-title>
-        </mat-expansion-panel-header>
-        <div class="app-wf-pb">
-        <div class="app-wf-bib-grid">
-            <span class="app-wf-k">Název</span><span>{{ physicalDocument?.label }}</span>
-            <span class="app-wf-k">Rok vydání</span><span>{{ physicalDocument?.year }}</span>
-            <span class="app-wf-k">Signatura</span><span>{{ physicalDocument?.signature }}</span>
-            <span class="app-wf-k">Čárový kód</span><span>{{ physicalDocument?.barcode }}</span>
-            <span class="app-wf-k">ČNB</span><span></span>
-            <span class="app-wf-k">ISBN</span><span></span>
-            <span class="app-wf-k">Sysno</span><span>{{ physicalDocument?.field001 }}</span>
-            <span class="app-wf-k">Rozsah</span><span></span>
-            <span class="app-wf-k">Licence</span><span></span>
-            <span class="app-wf-k">Sbírka</span><span></span>
-            <span class="app-wf-k">Digitalizační projekt</span><span></span>
-            <span class="app-wf-k">Datum vytvoření</span><span></span>
-            <span class="app-wf-k">Datum poslední úpravy</span><span></span>
-        </div>
-    </div>
-    </mat-expansion-panel>
+    @for(material of materials; track material){
+
+        <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)" expanded="false">
+            <mat-expansion-panel-header class="app-wf-ph">
+            <mat-panel-title> {{ material.profileLabel }} </mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="app-wf-pb">
+            <app-material-edit [material]="material" [workflow]="job" (onRefresh)="getJob()"></app-material-edit>
+            </div>
+        </mat-expansion-panel>
+    }
     
 </div>
 
