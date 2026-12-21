@@ -14,7 +14,11 @@ export interface TableColumn {
 
 
 export interface TableView {
-  name: string, filters: { [field: string]: string }, cols: TableColumn[], sort: Sort
+  name: string, filters: { [field: string]: string }, cols: TableColumn[], sort: Sort, colors: ColorConfig[]
+}
+
+export interface ColorConfig { 
+  field: string, color: string, bgcolor: string, operator: string, scope: string, value: string 
 }
 
 

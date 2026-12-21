@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { Configuration, TableColumn, TableView } from "./configuration";
+import { ColorConfig, Configuration, TableColumn, TableView } from "./configuration";
 import { ApiService } from "../services/api.service";
 import { Utils } from "../utils/utils";
 import { UIService } from "../services/ui.service";
@@ -85,7 +85,7 @@ export class UserSettings {
 
   workflowViews: TableView[];
 
-  public colorsConfig: { field: string, color: string, bgcolor: string, operator: string, scope: string, value: string }[] = [
+  public colorsConfig: ColorConfig[] = [
     { field: 'sigla', color: '', bgcolor: 'rgb(205, 218, 133)', scope: 'row', operator: 'equals', value: 'ABA007' },
     { field: 'barcode', color: '#c00', bgcolor: '', scope: 'cell', operator: 'exists', value: '*' },
     { field: 'signature', color: '#fff', bgcolor: 'rgb(36, 43, 2)', scope: 'cell', operator: 'contains', value: 'E ' },

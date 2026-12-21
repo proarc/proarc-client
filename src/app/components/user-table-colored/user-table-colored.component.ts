@@ -15,7 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ResizecolDirective } from '../../resizecol.directive';
 import { UIService } from '../../services/ui.service';
-import { Configuration, TableColumn, TableView } from '../../shared/configuration';
+import { ColorConfig, Configuration, TableColumn, TableView } from '../../shared/configuration';
 import { UserSettings, UserSettingsService } from '../../shared/user-settings';
 import { Utils } from '../../utils/utils';
 import { LayoutService } from '../../services/layout-service';
@@ -111,6 +111,8 @@ export class UserTableColoredComponent {
   view = input<string>('');
   selectedView: string;
 
+  colorsConfig: ColorConfig[];
+
   constructor(
     private api: ApiService,
     private translator: TranslateService,
@@ -140,6 +142,8 @@ export class UserTableColoredComponent {
   this.displayedColumns = [];
   this.filterColumns = [];
   this.filterFields = {};
+
+  this.colorsConfig = Utils.clone(this.settings.colorsConfig);
 
     if (colsSettingsName === 'colsEditingRepo') {
       const models: string[] = [];
@@ -211,6 +215,7 @@ export class UserTableColoredComponent {
     });
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
+        this.colorsConfig = Utils.clone(this.settings.colorsConfig);
         this.table.renderRows();
       }
     });
@@ -376,7 +381,7 @@ export class UserTableColoredComponent {
     let ret = {color: '', bgcolor: ''};
     const cols: string[] = this.settings[this.colsSettingsName()].map((c:any) => c.field);
 
-    this.settings.colorsConfig.filter(cc => cc.scope === 'row').forEach(cc => {
+    this.colorsConfig.filter(cc => cc.scope === 'row').forEach(cc => {
       cols.forEach(c => {
         //const fc = this.cellColor('row', item, c);
         const fc = this.getColor(item, c, cc);
@@ -394,7 +399,7 @@ export class UserTableColoredComponent {
 
   cellColor(scope: string, item: any, field: string): {color: string, bgcolor: string} {
     let ret = {color: '', bgcolor: ''};
-    this.settings.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
+    this.colorsConfig.filter(cc => cc.field === field && cc.scope === scope).forEach(cc => {
       const c = this.getColor(item, field, cc);
       if (c.color) {
         ret.color = c.color;
@@ -498,6 +503,7 @@ export class UserTableColoredComponent {
       if (overwrite) {
         v.filters = Utils.clone(this.filterFields);
         v.cols = Utils.clone(this.selectedColumns);
+        v.colors = Utils.clone(this.colorsConfig);
         v.sort = {active: this.sortField, direction: this.sortDirection};
       } else {
         return;
@@ -507,6 +513,7 @@ export class UserTableColoredComponent {
         name: name,
         filters: Utils.clone(this.filterFields),
         cols: Utils.clone(this.selectedColumns),
+        colors: Utils.clone(this.colorsConfig),
         sort: {active: this.sortField, direction: this.sortDirection}
       });
     }
@@ -522,6 +529,10 @@ export class UserTableColoredComponent {
   //selectView(e: any) {
     this.selectedView = view.name;
     this.filterFields = view.filters;
+    if (view.colors) {
+      this.colorsConfig = Utils.clone(view.colors);
+    }
+      
 
     if (view.cols) {
       this.selectedColumns = Utils.clone(view.cols);
