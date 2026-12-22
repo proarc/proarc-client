@@ -31,6 +31,7 @@ import { PeroModel } from '../model/pero.model';
 import { MetakatModel } from '../model/metakat.model';
 import { ObjectDistributionRequest } from '../model/object-distribution.model';
 import { Software, SoftwarePage } from '../model/software.model';
+import { DublinCore } from '../model/dublin-core.model';
 
 @Injectable()
 export class ApiService {
@@ -746,6 +747,18 @@ export class ApiService {
 
   getMetadata(pid: string): Observable<any> {
     return this.get('object/mods/plain', { pid: pid });
+  }
+
+  getDc(pid: string, batchId: string = null): Observable<string> {
+    let params = new HttpParams().set('pid', pid);
+    if (batchId != null) {
+      params = params.set('batchId', batchId);
+    }
+    // The DC endpoint exposes a structured record; render its stored values as XML.
+    return this.http.get(`${this.getApiUrl()}object/dc`, {
+      params,
+      headers: new HttpHeaders({ Accept: 'application/json', 'Accept-Language': this.getLang() })
+    }).pipe(map(response => DublinCore.toXml(response)));
   }
 
   getMods(pid: string, batchId: any = null): Observable<any> {
