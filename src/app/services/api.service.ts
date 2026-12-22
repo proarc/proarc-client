@@ -1822,40 +1822,27 @@ export class ApiService {
                 dateIssuedValue: string, titleValue: string, subTitleValue: string,
                 partNameValue: string, noteValue: string, publisherValue: string,
                 placeValue: string): Observable<any> {
-    let data = '';
+    let data = new HttpParams();
     pids.forEach(pid => {
-      data = `${data}&pid=${pid}`;
+      data = data.append('pid', pid);
     });
-    if (signaturaValue) {
-      data = `${data}&signatura=${signaturaValue}`;
-    }
-    if (partNumberValue) {
-      data = `${data}&partNumber=${partNumberValue}`;
-    }
-    if (siglaValue) {
-      data = `${data}&sigla=${siglaValue}`;
-    }
-    if (dateIssuedValue) {
-      data = `${data}&dateIssued=${dateIssuedValue}`;
-    }
-    if (titleValue) {
-      data = `${data}&title=${titleValue}`;
-    }
-    if (subTitleValue) {
-      data = `${data}&subTitle=${subTitleValue}`;
-    }
-    if (partNameValue) {
-      data = `${data}&partName=${partNameValue}`;
-    }
-    if (noteValue) {
-      data = `${data}&note=${noteValue}`;
-    }
-    if (publisherValue) {
-      data = `${data}&publisher=${publisherValue}`;
-    }
-    if (placeValue) {
-      data = `${data}&place=${placeValue}`;
-    }
-    return this.put('object/mods/editorObjects', data);
+    const values = {
+      signatura: signaturaValue,
+      partNumber: partNumberValue,
+      sigla: siglaValue,
+      dateIssued: dateIssuedValue,
+      title: titleValue,
+      subTitle: subTitleValue,
+      partName: partNameValue,
+      note: noteValue,
+      publisher: publisherValue,
+      place: placeValue
+    };
+    Object.entries(values).forEach(([name, value]) => {
+      if (value !== null && value !== undefined && value !== '') {
+        data = data.set(name, value);
+      }
+    });
+    return this.put('object/mods/editorObjects', data.toString());
   }
 }
