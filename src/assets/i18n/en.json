@@ -2811,7 +2811,7 @@
     "job": "Job",
     "job_detail": "Job detail",
     "create_new": "Create new job",
-    "create_new_subjob": "Subjob",
+    "create_new_subjob": "Create new subjob",
     "create_new_object": "Create new object",
     "remove_job": "Remove job(s)",
     "add_step": "Add step",
