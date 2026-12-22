@@ -28,12 +28,10 @@ export class ProarcMatDialog extends MatDialog {
 
       const savedPosition = this.dialogPos?.[componentName];
       if (savedPosition) {
-        currentConfig.position = {left: savedPosition.left +'px', top: savedPosition.top +'px', };
-        // if (componentName !== '_LogDialogComponent') {
-        //   currentConfig.width = savedPosition.width + 'px';
-        //   currentConfig.height = savedPosition.height + 'px';
-        //   currentConfig.maxWidth = undefined;
-        // }
+        currentConfig.position = {
+          left: Math.min(Math.max(0,savedPosition.left), window.innerWidth - savedPosition.width) +'px', 
+          top: Math.min(Math.max(0,savedPosition.top), window.innerHeight - savedPosition.height) +'px', 
+        };
       }
     }
 

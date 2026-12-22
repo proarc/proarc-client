@@ -117,22 +117,6 @@
             class="app-cursor-pointer" [class.app-selected]="row.selected"></tr>
         </table>
 
-        <!-- @for(task of tasks; track task) {
-        <div class="app-wf-tl-step" [class.app-wf-sel]="task.selected" (click)="selectTask(task)">
-            <div>
-                <span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.profileName === job.nextTaskId">{{
-                    task.closed ? '✓' : task.order}}</span>
-            </div>
-            <div>
-                <div class="app-wf-tl-name">{{ task.profileLabel }}</div>
-            </div>
-            <div class="app-wf-tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}</div>
-            <div><span class="app-wf-badge">Dokončeno {{ task.closed ?
-                (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</span></div>
-            <div><span [class]="'app-wf-badge app-wf-b-' + task.state">{{ task.state }}</span></div>
-        </div>
-        } -->
-
     </div>
     </as-split-area>
     <as-split-area >
