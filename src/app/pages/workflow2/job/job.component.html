@@ -77,39 +77,44 @@
 </div>
 
 <div class="app-wf-layout">
-    <as-split direction="horizontal">
+    <as-split direction="horizontal" class="app-fill">
           <as-split-area [size]="60">
     <div class="app-wf-timeline" id="timeline">
         <table mat-table #table [dataSource]="tasks" class="app-striped app-hover">
           <ng-container matColumnDef="num">
+            <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let task">
               <span class="app-wf-tl-num" [class.app-wf-done]="task.closed" [class.app-wf-cur]="task.profileName === job.nextTaskId">{{
                     task.closed ? '✓' : task.order}}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="profileLabel">
+            <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let task">
               <div class="app-wf-tl-name">{{ task.profileLabel }}</div>
             </td>
           </ng-container>
           <ng-container matColumnDef="created">
+            <th mat-header-cell *matHeaderCellDef>Zahájeno</th>
             <td mat-cell *matCellDef="let task">
-              <div class="app-wf-tl-times">Zahájeno {{ task.created | date : 'dd.MM.yyyy HH:mm' }}</div>
+              <div class="app-wf-tl-times">{{ task.created | date : 'dd.MM.yyyy HH:mm' }}</div>
             </td>
           </ng-container>
           <ng-container matColumnDef="modified">
+            <th mat-header-cell *matHeaderCellDef>Dokončeno</th>
             <td mat-cell *matCellDef="let task">
-              <span class="app-wf-badge">Dokončeno {{ task.closed ?
-                (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</span>
+              <div class="app-wf-tl-times">{{ task.closed ? (task.modified | date : 'dd.MM.yyyy HH:mm') : '—' }}</div>
             </td>
           </ng-container>
           <ng-container matColumnDef="state">
+            <th mat-header-cell *matHeaderCellDef>stav</th>
             <td mat-cell *matCellDef="let task">
               <span [class]="'app-wf-badge app-wf-b-' + task.state">{{ task.state }}</span>
             </td>
           </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['num', 'profileLabel', 'created', 'modified', 'state']; sticky: true"></tr>
           <tr mat-row *matRowDef="let row; columns: ['num', 'profileLabel', 'created', 'modified', 'state']; let i = index" (click)="selectTask(row)"
-            class="app-cursor-pointer" [class.app-wf-sel]="row.selected"></tr>
+            class="app-cursor-pointer" [class.app-selected]="row.selected"></tr>
         </table>
 
         <!-- @for(task of tasks; track task) {
@@ -130,7 +135,7 @@
 
     </div>
     </as-split-area>
-    <as-split-area [size]="40">
+    <as-split-area >
 
     @if(selectedTask) {
     <div class="app-wf-detailpanel" id="panel">

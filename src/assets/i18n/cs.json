@@ -2844,6 +2844,7 @@
     "task": "Úkol",
     "job": "Záměr",
     "job_detail": "Detail záměru",
+    "open_job_detail": "Otevřít detail záměru",
     "create_new": "Vytvořit nový záměr",
     "create_new_subjob": "Vytvořit nový podzáměr",
     "create_new_object": "Vytvořit nový objekt",

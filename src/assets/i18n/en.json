@@ -2810,6 +2810,7 @@
     "task": "Task",
     "job": "Job",
     "job_detail": "Job detail",
+    "open_job_detail": "open job detail",
     "create_new": "Create new job",
     "create_new_subjob": "Create new subjob",
     "create_new_object": "Create new object",

@@ -641,6 +641,14 @@ fieldset {
         &.app-icon-copy {
           @include app-mixins.setIcon(16, $position: sub);
         }
+
+        
+
+        &.app-icon-small {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
       }
 
       &.app-pid {

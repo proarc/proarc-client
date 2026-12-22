@@ -50,6 +50,12 @@ export class Workflow2Component {
   
   actions = [
       {
+        icon: 'launch',
+        tooltip: 'workflow.open_job_detail',
+        condition: (job: WorkFlow) => true,
+        action: (job: WorkFlow) => this.jobClick({item: job})
+      },
+      {
         icon: 'library_add',
         tooltip: 'workflow.create_new_subjob',
         //color: 'var(--app-color-warn)',
