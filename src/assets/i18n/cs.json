@@ -558,6 +558,7 @@
       "editor_pdf": "PDF",
       "editor_comment": "Komentář",
       "editor_ocr": "OCR",
+      "editor_dc": "Dublin Core XML",
       "editor_mods": "MODS XML",
       "editor_atm": "Administrativní a technická metadata",
       "editor_metadata": "Popisná metadata",
@@ -767,6 +768,10 @@
       },
       "markSequence": "Označit řadu",
       "markSequenceSaved": "Úspěšně uloženo"
+    },
+    "dc": {
+      "loadError": "Dublin Core se nepodařilo načíst.",
+      "unavailable": "Dublin Core není pro tento objekt dostupný."
     },
     "mods": {
       "realtime_on": "V reálném čase",
@@ -3294,6 +3299,7 @@
     "structure-grid": "Mřížka",
     "structure-icons": "Náhledy",
     "metadata": "Popisná metadata",
+    "dc": "Dublin Core XML",
     "mods": "Mods XML",
     "atm": "Administrativní a technická metadata",
     "ocr": "OCR",

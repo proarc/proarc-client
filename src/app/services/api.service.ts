@@ -37,6 +37,7 @@ import { PeroModel } from '../model/pero.model';
 import { MetakatModel } from '../model/metakat.model';
 import { ObjectDistributionRequest } from '../model/object-distribution.model';
 import { Software, SoftwarePage } from '../model/software.model';
+import { DublinCore } from '../model/dublin-core.model';
 
 @Injectable()
 export class ApiService {
@@ -752,6 +753,18 @@ export class ApiService {
 
   getMetadata(pid: string): Observable<any> {
     return this.get('object/mods/plain', { pid: pid });
+  }
+
+  getDc(pid: string, batchId: string = null): Observable<string> {
+    let params = new HttpParams().set('pid', pid);
+    if (batchId != null) {
+      params = params.set('batchId', batchId);
+    }
+    // The DC endpoint exposes a structured record; render its stored values as XML.
+    return this.http.get(`${this.getApiUrl()}object/dc`, {
+      params,
+      headers: new HttpHeaders({ Accept: 'application/json', 'Accept-Language': this.getLang() })
+    }).pipe(map(response => DublinCore.toXml(response)));
   }
 
   getMods(pid: string, batchId: any = null): Observable<any> {
@@ -2054,40 +2067,27 @@ export class ApiService {
                 dateIssuedValue: string, titleValue: string, subTitleValue: string,
                 partNameValue: string, noteValue: string, publisherValue: string,
                 placeValue: string): Observable<any> {
-    let data = '';
+    let data = new HttpParams();
     pids.forEach(pid => {
-      data = `${data}&pid=${pid}`;
+      data = data.append('pid', pid);
     });
-    if (signaturaValue) {
-      data = `${data}&signatura=${signaturaValue}`;
-    }
-    if (partNumberValue) {
-      data = `${data}&partNumber=${partNumberValue}`;
-    }
-    if (siglaValue) {
-      data = `${data}&sigla=${siglaValue}`;
-    }
-    if (dateIssuedValue) {
-      data = `${data}&dateIssued=${dateIssuedValue}`;
-    }
-    if (titleValue) {
-      data = `${data}&title=${titleValue}`;
-    }
-    if (subTitleValue) {
-      data = `${data}&subTitle=${subTitleValue}`;
-    }
-    if (partNameValue) {
-      data = `${data}&partName=${partNameValue}`;
-    }
-    if (noteValue) {
-      data = `${data}&note=${noteValue}`;
-    }
-    if (publisherValue) {
-      data = `${data}&publisher=${publisherValue}`;
-    }
-    if (placeValue) {
-      data = `${data}&place=${placeValue}`;
-    }
-    return this.put('object/mods/editorObjects', data);
+    const values = {
+      signatura: signaturaValue,
+      partNumber: partNumberValue,
+      sigla: siglaValue,
+      dateIssued: dateIssuedValue,
+      title: titleValue,
+      subTitle: subTitleValue,
+      partName: partNameValue,
+      note: noteValue,
+      publisher: publisherValue,
+      place: placeValue
+    };
+    Object.entries(values).forEach(([name, value]) => {
+      if (value !== null && value !== undefined && value !== '') {
+        data = data.set(name, value);
+      }
+    });
+    return this.put('object/mods/editorObjects', data.toString());
   }
 }

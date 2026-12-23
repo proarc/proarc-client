@@ -35,6 +35,11 @@
     <button mat-icon-button [matTooltip]="'editor.toolbar.editor_mods' | translate" [attr.aria-label]="'editor.toolbar.editor_mods' | translate" [class.app-active]="panelType() === 'mods'" (click)="changeEditorType('mods')">
       <mat-icon svgIcon="mods-xml"></mat-icon>
     </button>
+    <button mat-icon-button [matTooltip]="'editor.toolbar.editor_dc' | translate"
+      [attr.aria-label]="'editor.toolbar.editor_dc' | translate" [class.app-active]="panelType() === 'dc'"
+      (click)="changeEditorType('dc')">
+      <mat-icon svgIcon="dc-xml"></mat-icon>
+    </button>
     @if (layout.lastSelectedItem() && model === 'page') {
       <button mat-icon-button [matTooltip]="'editor.toolbar.editor_ocr' | translate" [class.app-active]="panelType() === 'ocr'" (click)="changeEditorType('ocr')">
         <mat-icon>title</mat-icon>

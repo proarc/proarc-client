@@ -558,6 +558,7 @@
       "editor_pdf": "PDF",
       "editor_comment": "Comment",
       "editor_ocr": "OCR",
+      "editor_dc": "Dublin Core XML",
       "editor_mods": "MODS XML",
       "editor_atm": "Administrative and technical metadata",
       "editor_metadata": "Metadata",
@@ -767,6 +768,10 @@
       },
       "markSequence": "Mark sequence",
       "markSequenceSaved": "Saved successfully"
+    },
+    "dc": {
+      "loadError": "Failed to load Dublin Core.",
+      "unavailable": "Dublin Core is not available for this object."
     },
     "mods": {
       "realtime_on": "Realtime",
@@ -3259,6 +3264,7 @@
     "structure-grid": "Grid",
     "structure-icons": "Previews",
     "metadata": "Descriptive Metadata",
+    "dc": "Dublin Core XML",
     "mods": "Mods XML",
     "atm": "Administrative and technical metadata",
     "ocr": "OCR",
