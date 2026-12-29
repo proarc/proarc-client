@@ -61,20 +61,11 @@
             <div class="app-form-content">
           <mat-form-field [appearance]="settings.appearance" class="app-field-col">
             <mat-label>{{ 'software.members' | translate }}</mat-label>
-            @if (software.model === 'proarc:softwareset') {
-              <mat-select name="members" multiple [(ngModel)]="software.members" [disabled]="mode === 'detail' || state === 'saving'">
-                @for (candidate of candidates; track candidate.id) {
-                  <mat-option [value]="candidate.id">{{ candidate.label }} ({{ candidate.id }})</mat-option>
-                }
-              </mat-select>
-            } @else {
-              <mat-select name="member" [(ngModel)]="selectedMember" [disabled]="mode === 'detail' || state === 'saving'">
-                <mat-option value="">{{ 'software.noMember' | translate }}</mat-option>
-                @for (candidate of candidates; track candidate.id) {
-                  <mat-option [value]="candidate.id">{{ candidate.label }} ({{ candidate.id }})</mat-option>
-                }
-              </mat-select>
-            }
+            <mat-select name="members" multiple [(ngModel)]="software.members" [disabled]="mode === 'detail' || state === 'saving'">
+              @for (candidate of candidates; track candidate.id) {
+                <mat-option [value]="candidate.id">{{ candidate.label }} ({{ candidate.id }})</mat-option>
+              }
+            </mat-select>
           </mat-form-field>
             </div>
           </div>

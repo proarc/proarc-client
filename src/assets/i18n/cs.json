@@ -4093,9 +4093,13 @@
       "eventCreation": "Vytvoření obrazového souboru",
       "eventXmlCreation": "Vytvoření XML",
       "eventDeletion": "Odstranění",
+      "eventPostprocessing": "Úprava skenů (postprocessing)",
       "objectPreservationArchival": "Archivní obrazový soubor",
       "objectPreservationAlto": "ALTO XML",
-      "objectDeletionTif": "Odstraněný TIFF"
+      "objectDeletionTif": "Odstraněný TIFF",
+      "objectPreservationTif": "Uchovávaný TIFF",
+      "objectPreservationSource": "Původní sken (SOURCE)",
+      "objectPostprocessingTif": "Upravený TIFF (RAW)"
     }
   },
   "validityOptions": {
