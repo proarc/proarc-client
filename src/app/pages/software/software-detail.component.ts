@@ -35,7 +35,6 @@ export class SoftwareDetailComponent implements OnInit, OnDestroy {
   candidates: Software[] = [];
   defaultMetadataTypes: string[] = [];
   defaultMetadataType = '';
-  selectedMember = '';
   private routeSubscription: Subscription;
 
   constructor(
@@ -77,9 +76,6 @@ export class SoftwareDetailComponent implements OnInit, OnDestroy {
 
   save(): void {
     this.state = 'saving';
-    if (this.software.model !== SOFTWARE_MODELS.set) {
-      this.software.members = this.selectedMember ? [this.selectedMember] : [];
-    }
     const request = this.mode === 'new'
       ? this.api.createSoftware(this.software, this.defaultMetadataType)
       : this.api.updateSoftware(this.software);
@@ -156,7 +152,6 @@ export class SoftwareDetailComponent implements OnInit, OnDestroy {
           return;
         }
         this.candidates = result.candidates;
-        this.selectedMember = this.software.members[0] || '';
         this.state = 'success';
       },
       error: error => this.showError(error)

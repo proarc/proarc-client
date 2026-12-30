@@ -85,9 +85,9 @@ export class Software extends TableItem {
       case SOFTWARE_MODELS.agent:
         return ['default'];
       case SOFTWARE_MODELS.event:
-        return ['eventDigitalization', 'eventCreation', 'eventXmlCreation', 'eventDeletion'];
+        return ['eventDigitalization', 'eventCreation', 'eventXmlCreation', 'eventDeletion', 'eventPostprocessing'];
       case SOFTWARE_MODELS.object:
-        return ['objectPreservationArchival', 'objectPreservationAlto', 'objectDeletionTif'];
+        return ['objectPreservationArchival', 'objectPreservationAlto', 'objectDeletionTif', 'objectPreservationTif', 'objectPreservationSource', 'objectPostprocessingTif'];
       default:
         return [];
     }

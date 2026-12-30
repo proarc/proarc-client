@@ -4133,9 +4133,13 @@
       "eventCreation": "Image file creation",
       "eventXmlCreation": "XML creation",
       "eventDeletion": "Deletion",
+      "eventPostprocessing": "Scan postprocessing",
       "objectPreservationArchival": "Archival image file",
       "objectPreservationAlto": "ALTO XML",
-      "objectDeletionTif": "Deleted TIFF"
+      "objectDeletionTif": "Deleted TIFF",
+      "objectPreservationTif": "Preserved TIFF",
+      "objectPreservationSource": "Original scan (SOURCE)",
+      "objectPostprocessingTif": "Postprocessed TIFF (RAW)"
     }
   },
   "validityOptions": {
