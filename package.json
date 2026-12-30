@@ -1,6 +1,6 @@
 {
   "name": "proarc-client",
-  "version": "v2.5.11-DEV",
+  "version": "v2.5.11",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
