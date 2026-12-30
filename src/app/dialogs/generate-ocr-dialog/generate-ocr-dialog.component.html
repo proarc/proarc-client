@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>{{ 'ocr.dialogTitle' | translate }}</h2>
+<mat-dialog-content class="app-form-field-dens-6">
+  <p>{{ 'ocr.dialogMessage' | translate }}</p>
+  <app-ocr-selection [(selection)]="selection" (validChange)="valid = $event"></app-ocr-selection>
+  <mat-checkbox [(ngModel)]="nightOnly">{{ 'desc.nightOnly' | translate }}</mat-checkbox>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close>{{ 'button.cancel' | translate }}</button>
+  <button mat-flat-button [disabled]="!valid" (click)="schedule()">{{ 'ocr.schedule' | translate }}</button>
+</mat-dialog-actions>

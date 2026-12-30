@@ -1,4 +1,33 @@
 {
+  "ocr": {
+    "provider": "Služba OCR",
+    "configuredProvider": "Podle konfigurace serveru",
+    "engine": "Engine OCR",
+    "peroEngine": "Engine PERO OCR",
+    "tuzkaEngine": "Engine Tužka OCR",
+    "domain": "Engine Tužky",
+    "defaultModel": "Výchozí nastavení serveru",
+    "loading": "Načítání modelů OCR…",
+    "loadError": "Modely OCR se nepodařilo načíst. Zkuste to znovu.",
+    "noModels": "Služba nenabízí žádné modely OCR.",
+    "retry": "Zkusit znovu",
+    "action": "Vygenerovat ALTO a OCR",
+    "dialogTitle": "Generování ALTO a OCR",
+    "dialogMessage": "Vyberte engine OCR. Zpracování proběhne na pozadí a po dokončení nahradí ALTO i text OCR tohoto objektu.",
+    "schedule": "Naplánovat OCR",
+    "scheduled": "Generování ALTO a OCR bylo naplánováno. Průběh můžete sledovat ve správě procesů.",
+    "scheduleError": "Generování OCR se nepodařilo naplánovat.",
+    "providers": {
+      "pero": "PERO OCR",
+      "tuzka": "Tužka OCR"
+    },
+    "domains": {
+      "default": "Výchozí engine",
+      "print": "Tištěný text",
+      "handwritten": "Rukopisy",
+      "kramarky": "Kramářské tisky"
+    }
+  },
   "importCesnet": {
     "title": "Vytvořit BagIt a odeslat do CESNETu",
     "confirmation": "Tyto složky již mají záznam o odeslání do CESNETu. Vytvořit a odeslat nový balíček? Historie bude zachována.",
@@ -3852,6 +3881,7 @@
       "externalProfile.cesnetCheck": "Externí - Kontrola stavu v CESNETu",
       "externalProdile.cesnetCheck": "Externí - Kontrola stavu v CESNETu",
       "externalProfile.pero": "Externí - Pero",
+      "externalProfile.tuzka": "Externí - Tužka OCR",
       "externalProfile.pdfa": "Externí - generování PDF-A",
       "externalProfile.thumbnail": "Externí - generování náhledu PDF"
     },

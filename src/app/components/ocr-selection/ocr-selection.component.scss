@@ -1,0 +1,17 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+mat-form-field {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.app-ocr-status {
+  flex: 1 1 100%;
+  font-size: 13px;
+}

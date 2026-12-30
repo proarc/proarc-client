@@ -21,7 +21,8 @@ import { ProArc } from '../../utils/proarc';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { UserSettings } from '../../shared/user-settings';
-import { PeroModel } from '../../model/pero.model';
+import { OcrOptions } from '../../model/ocr-options.model';
+import { OcrSelectionComponent } from '../../components/ocr-selection/ocr-selection.component';
 import { MetakatModel } from '../../model/metakat.model';
 import { DocumentItem } from '../../model/documentItem.model';
 import { ObjectTargetSelectionDialogComponent } from '../../dialogs/object-target-selection-dialog/object-target-selection-dialog.component';
@@ -29,7 +30,7 @@ import { Software, SOFTWARE_MODELS } from '../../model/software.model';
 
 @Component({
   imports: [TranslateModule, FormsModule, RouterModule,
-    MatCheckboxModule, MatIconModule, MatButtonModule, MatSelectModule, MatTooltipModule],
+    MatCheckboxModule, MatIconModule, MatButtonModule, MatSelectModule, MatTooltipModule, OcrSelectionComponent],
   selector: 'app-import',
   templateUrl: './import.component.html',
   styleUrls: ['./import.component.scss']
@@ -47,8 +48,8 @@ export class ImportComponent implements OnInit {
   softwares: Software[] = [];
   selectedSoftware: Software;
 
-  pero: PeroModel[] = [];
-  selectedPero: PeroModel;
+  ocrSelection: OcrOptions = {};
+  ocrSelectionValid = true;
 
   metakat: MetakatModel[] = [];
   selectedMetakat: MetakatModel;
@@ -96,12 +97,10 @@ export class ImportComponent implements OnInit {
     //this.importService.init();
     const rDevice = this.api.getDevices();
     const rProfiles = this.api.getImportProfiles();
-    const rPero = this.api.getPero();
     const rSoftware = this.api.getAllSoftware(SOFTWARE_MODELS.set);
-    forkJoin([rDevice, rProfiles, rPero, rSoftware]).subscribe(([devices, profiles, pero, softwares]: [Device[], Profile[], PeroModel[], Software[]]) => {
+    forkJoin([rDevice, rProfiles, rSoftware]).subscribe(([devices, profiles, softwares]: [Device[], Profile[], Software[]]) => {
       this.profiles = profiles;
       this.devices = devices;
-      this.pero = pero;
       this.softwares = softwares;
       if (this.profiles.length > 0) {
         this.selectedProfile = this.profiles[0];
@@ -112,11 +111,6 @@ export class ImportComponent implements OnInit {
         d.label = 'Vybrat';
         this.devices.unshift(d);
         this.selectedDevice = this.devices[0];
-      }
-      if (this.pero.length > 0) {
-        const p: PeroModel = {id: null, label: 'Vybrat', description: null};
-        this.pero.unshift(p);
-        this.selectedPero = this.pero[0];
       }
       if (this.softwares.length > 0) {
         const d = new Software();
@@ -340,7 +334,7 @@ export class ImportComponent implements OnInit {
   }
 
   onLoad() {
-    if (this.cesnetPending) return;
+    if (this.cesnetPending || this.showOcr() && !this.ocrSelectionValid) return;
     const selectedFolders: Folder[] = [];
 
     this.folders.forEach(f => {
@@ -382,10 +376,16 @@ export class ImportComponent implements OnInit {
     const generatePageType = this.showGeneratePageType() ? this.generatePageType : null;
     const selectedDeviceId = this.showDevice() ? this.selectedDevice?.id : null;
     const selectedSoftwareId = this.showSoftware() ? this.selectedSoftware?.id : null;
-    const selectedPeroId = this.showPero() ? this.selectedPero?.id : null;
+    if (this.showOcr() && !this.ocrSelectionValid) return;
+    const ocr = this.showOcr() ? this.ocrSelection : {};
+    const selectedPeroId = ocr.ocrProvider === 'pero' ? ocr.peroOcrEngine : null;
     const selectedMetakatId = this.showMetakat() ? this.selectedMetakat?.id : null;
     if (selectedFolders.length === 1 && this.nonStatusProfiles.includes(this.selectedProfile.id)) {
-      this.api.createImportBatch(selectedFolders[0].path, this.selectedProfile.id, generateIndex, generatePageType, this.nightOnly, selectedDeviceId, selectedSoftwareId, this.selectedPriority, selectedPeroId, selectedMetakatId, pids).subscribe((response: any) => {
+      this.api.createImportBatch(selectedFolders[0].path, this.selectedProfile.id, generateIndex, generatePageType, this.nightOnly, selectedDeviceId, selectedSoftwareId, this.selectedPriority, selectedPeroId, selectedMetakatId, pids, ocr).subscribe((response: any) => {
+        if (response?.response?.errors) {
+          this.ui.showErrorDialogFromObject(response.response.errors);
+          return;
+        }
         const data: SimpleDialogData = {
           title: "Načtení adresářů",
           message: "Načtení adresářů se zpracovává na pozadí.",
@@ -413,7 +413,7 @@ export class ImportComponent implements OnInit {
         });
       });
     } else if (selectedFolders.length === 1) {
-      this.api.createImportBatch(selectedFolders[0].path, this.selectedProfile.id, generateIndex, generatePageType, this.nightOnly, selectedDeviceId, selectedSoftwareId, this.selectedPriority, selectedPeroId, selectedMetakatId, pids).subscribe((response: any) => {
+      this.api.createImportBatch(selectedFolders[0].path, this.selectedProfile.id, generateIndex, generatePageType, this.nightOnly, selectedDeviceId, selectedSoftwareId, this.selectedPriority, selectedPeroId, selectedMetakatId, pids, ocr).subscribe((response: any) => {
 
         if (response['response'].errors) {
           console.log('error', response['response'].errors);
@@ -443,7 +443,11 @@ export class ImportComponent implements OnInit {
       });
     } else {
       const paths = selectedFolders.map((folder: Folder) => folder.path);
-      this.api.createImportBatches(paths, this.selectedProfile.id, generateIndex, generatePageType, selectedDeviceId, selectedSoftwareId, selectedPeroId, selectedMetakatId, pids, this.nightOnly, this.selectedPriority).subscribe(result => {
+      this.api.createImportBatches(paths, this.selectedProfile.id, generateIndex, generatePageType, selectedDeviceId, selectedSoftwareId, selectedPeroId, selectedMetakatId, pids, this.nightOnly, this.selectedPriority, ocr).subscribe((response: any) => {
+        if (response?.response?.errors) {
+          this.ui.showErrorDialogFromObject(response.response.errors);
+          return;
+        }
         const data: SimpleDialogData = {
           title: "Hromadné načtení adresářů",
           message: "Hromadné načtení adresářů se zpracovává na pozadí.",
@@ -478,6 +482,8 @@ export class ImportComponent implements OnInit {
   onProfileChanged() {
     // this.reload();
     this.selectedMetakat = null;
+    this.ocrSelection = {};
+    this.ocrSelectionValid = true;
     this.loadMetakatIfNeeded();
   }
 
@@ -489,8 +495,9 @@ export class ImportComponent implements OnInit {
     return this.hasImportParam(true, 'software');
   }
 
-  showPero(): boolean {
-    return this.hasImportParam(true, 'ocrEngine', 'peroOcrEngine', 'pero');
+  showOcr(): boolean {
+    if (this.selectedProfile?.id === 'profile.generate') return true;
+    return this.hasImportParam(true, 'ocrEngine', 'ocrProvider', 'tuzkaOcrEngine', 'peroOcrEngine', 'pero');
   }
 
   showMetakat(): boolean {
