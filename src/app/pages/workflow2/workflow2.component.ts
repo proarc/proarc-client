@@ -20,6 +20,7 @@ import { FormsModule } from '@angular/forms';
 import { NewObjectData, NewObjectDialogComponent } from '../../dialogs/new-object-dialog/new-object-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { NewMetadataDialogComponent } from '../../dialogs/new-metadata-dialog/new-metadata-dialog.component';
+import { JobItem } from '../../model/job-item.model';
 
 @Component({
   selector: 'app-workflow2',
@@ -33,9 +34,9 @@ export class Workflow2Component {
   loading = signal<boolean>(false);
 
 
-  allJobs: WorkFlow[] = [];
-  jobs: WorkFlow[] = [];
-  selectedJob: WorkFlow;
+  allJobs: JobItem[] = [];
+  jobs: JobItem[] = [];
+  selectedJob: JobItem;
 
   visibleSubJobs: any[] = [];
 
@@ -52,15 +53,15 @@ export class Workflow2Component {
       {
         icon: 'launch',
         tooltip: 'workflow.open_job_detail',
-        condition: (job: WorkFlow) => true,
-        action: (job: WorkFlow) => this.jobClick({item: job})
+        condition: (job: JobItem) => true,
+        action: (job: JobItem) => this.jobClick({item: job})
       },
       {
         icon: 'library_add',
         tooltip: 'workflow.create_new_subjob',
         //color: 'var(--app-color-warn)',
-        condition: (job: WorkFlow) => this.canAddSubJob(job),
-        action: (job: WorkFlow) => this.createSubJob(job)
+        condition: (job: JobItem) => this.canAddSubJob(job),
+        action: (job: JobItem) => this.createSubJob(job)
       }
     ];
 
@@ -83,7 +84,7 @@ export class Workflow2Component {
     this.getWorkflowProfiles();
   }
 
-  canAddSubJob(j: WorkFlow): boolean {
+  canAddSubJob(j: JobItem): boolean {
      const selectedProfile = this.wfconfig.profiles.find(p => p.name === j.profileName);
     return selectedProfile && this.auth.user.wfCreateJobFunction && selectedProfile.subjob && selectedProfile.subjob.length > 0;
   }
@@ -101,11 +102,11 @@ export class Workflow2Component {
     this.getWorkflow();
   }
 
-  openJob(item: WorkFlow) {
+  openJob(item: JobItem) {
     this.router.navigate([item.id], { relativeTo: this.route })
   }
 
-  jobClick(e: { item: WorkFlow, event?: MouseEvent, idx?: number }) {
+  jobClick(e: { item: JobItem, event?: MouseEvent, idx?: number }) {
     //this.selectedJob = e.item;
     this.router.navigate([e.item.id], { relativeTo: this.route })
   }
@@ -143,7 +144,7 @@ export class Workflow2Component {
     });
   }
 
-  isExpandable(job: WorkFlow) {
+  isExpandable(job: JobItem) {
 
     const p = this.wfconfig.profiles.find(p => p.name === job.profileName);
     if (!p) {
@@ -158,7 +159,7 @@ export class Workflow2Component {
     this.getWorkflow();
   }
 
-  createSubJob(job: WorkFlow) {
+  createSubJob(job: JobItem) {
     const jobProfile = this.wfconfig.profiles.find(p => p.name === job.profileName);
     const profiles = this.wfconfig.profiles.filter(p => jobProfile.subjob.find(sj => sj.name === p.name));
     this.createJob(profiles, profiles[0], job.id)
@@ -211,6 +212,26 @@ export class Workflow2Component {
   
           });
         }
+      });
+    }
+
+
+    getWorkFlowItems(e: {item: JobItem, callback: (items: any) => void}) {
+      let params = '?parentId=' + e.item.id;
+      // params += '&_sortBy=' + (this.sortAsc ? '' : '-') + this.sortField;
+
+      e.item.children = [];
+      e.item.loadingChildren = true;
+  
+      this.api.getWorkflow(params).subscribe((resp: any) => {
+        if (resp['response'].errors) {
+          this.ui.showErrorDialogFromObject(resp['response'].errors);
+          return;
+        }
+  
+        const children = resp.response.data;
+        e.callback(children);
+        
       });
     }
 

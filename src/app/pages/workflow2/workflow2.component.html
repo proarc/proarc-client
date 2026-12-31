@@ -35,6 +35,7 @@
       (selectItem)="jobClick($event)"
       [initFilters]="workflowJobsFilters"
       (onFilter)="filter($event)" 
+      (onGetChildren)="getWorkFlowItems($event)" 
       (onFiltersChanged)="selectView($event)"
       (openItem)="openJob($event)" 
       [colsSettingsName]="'columnsWorkFlow'" [items]="jobs" [actions]="actions"

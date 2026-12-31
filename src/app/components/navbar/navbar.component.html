@@ -50,6 +50,7 @@
       </mat-menu>
       <mat-menu #workflow2_menu="matMenu">
         <button [routerLink]="['/workflow2']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" mat-menu-item>{{ 'navbar.jobs' | translate }}</button>
+        <button [routerLink]="['/workflow2/tasks']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" mat-menu-item>{{ 'navbar.my_tasks' | translate }}</button>
         <button [routerLink]="['/workflow2/groups']" routerLinkActive="active" mat-menu-item>{{ 'workflowGroups.title' | translate }}</button>
         <button [routerLink]="['/workflow2/labels']" routerLinkActive="active" mat-menu-item>{{ 'workflowLabels.title' | translate }}</button>
       </mat-menu>

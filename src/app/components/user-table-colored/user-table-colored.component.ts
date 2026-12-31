@@ -24,7 +24,7 @@ import { LayoutService } from '../../services/layout-service';
 import { CdkDragDrop, CdkDropList, CdkDrag, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatDialog } from '@angular/material/dialog';
 import { ColumnsSettingsDialogComponent } from '../../dialogs/columns-settings-dialog/columns-settings-dialog.component';
-import { TableItem } from '../../model/table-item.model';
+import { TableItem, TreeTableItem } from '../../model/table-item.model';
 import { RouterModule } from '@angular/router';
 import { ColorsSettingsDialogComponent } from '../../dialogs/colors-settings-dialog/colors-settings-dialog.component';
 import { trigger, state, style, transition, animate } from '@angular/animations';
@@ -54,7 +54,7 @@ import {MatDividerModule} from '@angular/material/divider';
 })
 export class UserTableColoredComponent {
 
-  @ViewChild('table', { static: true }) table: MatTable<TableItem>;
+  @ViewChild('table', { static: true }) table: MatTable<TreeTableItem>;
   @ViewChildren('matrow', { read: ViewContainerRef }) rows: QueryList<ViewContainerRef>;
 
   colsSettingsName = input<string>();
@@ -62,7 +62,7 @@ export class UserTableColoredComponent {
   initFilters = input<{ [field: string]: string }>({});
   withHeader = input<boolean>(true);
   actions = input<any[]>([]);
-  items = input<any[]>();
+  items = input<TreeTableItem[]>();
   dateTimeZone = input<string | undefined>('+0000');
   sortField: string;
   sortDirection: SortDirection;
@@ -74,6 +74,7 @@ export class UserTableColoredComponent {
   onFilter = output<{ field: string, value: string }>();
   onColumnLink = output<{ field: string, value: string }>();
   onFiltersChanged = output<{ filters: {[field: string]: string}, sort: Sort}>();
+  onGetChildren = output<{ item: any, callback: (items: any) => void}>();
 
   draggable = input<boolean>();
   mousedown = output<any>();
@@ -145,28 +146,10 @@ export class UserTableColoredComponent {
 
   this.colorsConfig = Utils.clone(this.settings.colorsConfig);
 
-    if (colsSettingsName === 'colsEditingRepo') {
-      const models: string[] = [];
-      this.items().forEach(i => {
-        if (!models.includes(i.model)) {
-          models.push(i.model);
-        }
-      });
-      this.displayedColumns = [];
-      if (this.settings.colsEditModeParent && this.layout.selectedParentItem?.model) {
-        this.selectedColumns = this.settings.colsEditingRepo[this.layout.selectedParentItem.model].filter(c => c.selected && !this.selectedColumns.find(sc => sc.field === c.field));
-
-      } else {
-        this.selectedColumns = [];
-        models.forEach(model => {
-          const f = this.settings.colsEditingRepo[model].filter(c => c.selected && !this.selectedColumns.find(sc => sc.field === c.field));
-          this.selectedColumns.push(...f);
-        });
-      }
-    } else {
+    
       const colsSettings: TableColumn[] = Utils.clone(this.settings[colsSettingsName]);
       this.selectedColumns = colsSettings.filter(c => c.selected);
-    }
+      
     
     this.selectedColumns.push({ field: 'actions', selected: true, width: 100, type: 'action' });
     this.displayedColumns = this.selectedColumns.map(c => c.field);
@@ -190,7 +173,7 @@ export class UserTableColoredComponent {
   }
 
   setColumns() {
-    const model = this.layout.selectedParentItem ? this.layout.selectedParentItem.model : this.items()[0].model
+    const model = this.layout.selectedParentItem.model;
     const dialogRef = this.dialog.open(ColumnsSettingsDialogComponent, {
       id: 'ColumnsSettingsDialogComponent',
       data: {
@@ -275,21 +258,14 @@ export class UserTableColoredComponent {
   }
 
   saveColumnsSizes(e: any, field?: string) {
-    if (this.colsSettingsName() === 'colsEditingRepo') {
-      const model = this.settings.colsEditModeParent ? this.layout.selectedParentItem?.model : this.items()[0].model;
-      const el = this.settings.colsEditingRepo[model].find((c: any) => c.field === field);
-      if (el) {
-        el.width = e;
-      }
-
-    } else {
+    
       const el = this.settings[this.colsSettingsName()].find((c: any) => c.field === field);
       if (el) {
         el.width = e;
       } else {
         console.log("nemelo by")
       }
-    }
+    
     this.settingsService.save();
     this.selectedColumns.find((c: any) => c.field === field).width = e;
   }
@@ -448,28 +424,17 @@ export class UserTableColoredComponent {
     item.expanded = !item.expanded;
     this.expandedElement = this.expandedElement === item ? null : item;
     
-    if (!item.childrenLoaded)
-    this.getWorkFlowItems(item);
-      
+    if (!item.childrenLoaded) {
+      this.onGetChildren.emit({item, callback: (items: any) => { this.addChildren(item, items) }});
+      //this.getWorkFlowItems(item);
+    }
+    
   }
 
-  getWorkFlowItems(treeItem: TreeWorkFlow) {
-      let params = '?parentId=' + treeItem.id;
-      // params += '&_sortBy=' + (this.sortAsc ? '' : '-') + this.sortField;
-
-      treeItem.children = [];
-      treeItem.loadingChildren = true;
-  
-      this.api.getWorkflow(params).subscribe((resp: any) => {
-        if (resp['response'].errors) {
-          this.ui.showErrorDialogFromObject(resp['response'].errors);
-          return;
-        }
-        
-        treeItem.childrenLoaded = true;
+  addChildren(treeItem: TreeWorkFlow, children: TreeWorkFlow[]) {
+    treeItem.childrenLoaded = true;
         treeItem.loadingChildren = false;
   
-        const children = resp.response.data;
         treeItem.anyChild = children.length > 0;
         const treeChildren: TreeWorkFlow[] = children.map((c: any) => {
           const ti: TreeWorkFlow = <TreeWorkFlow>c;
@@ -481,9 +446,7 @@ export class UserTableColoredComponent {
         });
   
         treeItem.children = children;
-       
-      });
-    }
+  }
 
 
   loadViews() {
