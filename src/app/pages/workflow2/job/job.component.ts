@@ -37,11 +37,12 @@ import { AngularSplitModule } from 'angular-split';
 
 import {MatExpansionModule} from '@angular/material/expansion';
 import { MaterialEditComponent } from '../../workflow/material-edit/material-edit.component';
+import { MatTableModule } from '@angular/material/table';
 
 @Component({
   selector: 'app-job',
   imports: [FormsModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    AngularSplitModule, MatExpansionModule,
+    AngularSplitModule, MatExpansionModule, MatTableModule,
     WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent,
     WorkflowJobGroupComponent, WorkflowJobUserComponent, MaterialEditComponent], MatTooltipModule, MatButtonModule, FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
@@ -270,9 +271,6 @@ export class JobComponent {
 
   getTasks() {
     let params = '?jobId=' + this.job.id;
-    // if (this.tasksSortDir) {
-    //   params += '&_sortBy=' + (this.tasksSortDir === 'desc' ? '-' : '') + this.tasksSortField;
-    // }
 
     this.api.getWorkflowTasks(params).subscribe((response: any) => {
       if (response['response'].errors) {

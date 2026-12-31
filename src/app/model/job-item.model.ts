@@ -1,0 +1,54 @@
+import { TreeTableItem } from "./table-item.model";
+
+/** A job record returned in WorkflowJobResponse.response.data. */
+export interface JobItem extends TreeTableItem {
+  barcode?: string;
+  closed?: boolean;
+  created?: string;
+  detail?: string;
+  deviceId?: string;
+  deviceLabel?: string;
+  edition?: string;
+  field001?: string;
+  financed?: string;
+  finished?: boolean;
+  groupId?: number | null;
+  id?: number;
+  issue?: string;
+  label?: string;
+  milestoneId?: number | null;
+  model?: string;
+  modified?: string;
+  nextTaskHint?: string;
+  nextTaskId?: string;
+  nextTaskLabel?: string;
+  note?: string;
+  ownerId?: number;
+  ownerName?: string;
+  parentId?: number;
+  pid?: string;
+  priority?: number;
+  profileHint?: string;
+  profileLabel?: string;
+  profileName?: string;
+  rawPath?: string;
+  sigla?: string;
+  signature?: string;
+  state?: 'OPEN' | 'FINISHED' | 'CANCELED';
+  stateAsString?: 'OPEN' | 'FINISHED' | 'CANCELED';
+  taskDate?: string;
+  taskDoneDate?: string;
+  taskDoneHint?: string;
+  taskDoneId?: string;
+  taskDoneLabel?: string;
+  taskDoneUserId?: string;
+  taskDoneUsername?: string;
+  taskHint?: string;
+  taskLabel?: string;
+  taskName?: string;
+  taskUser?: string;
+  taskUsername?: string;
+  timestamp?: number;
+  volume?: string;
+  year?: string;
+}

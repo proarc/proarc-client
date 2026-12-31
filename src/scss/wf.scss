@@ -44,9 +44,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 18px 10px;
+  padding: 10px 18px 0px;
 
-  h1 { font-size: 19px; font-weight: 600; margin: 0; }
+  h1 { font-size: 19px; font-weight: 600; margin: 0 !important; }
   .app-wf-sub { color: var(--pa-label); font-size: 12.5px; }
   .app-wf-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 }
@@ -189,8 +189,22 @@ table.app-wf-grid {
   margin: 12px 18px;
   border-radius: 3px;
 
-  .app-wf-ph { background: var(--pa-toolbar); border-bottom: 1px solid var(--pa-border); padding: 8px 14px; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 10px; }
-  .app-wf-pb { padding: 14px; }
+  .app-wf-ph { 
+    background: var(--pa-toolbar); 
+    border-bottom: 1px solid var(--pa-border); 
+    padding: 8px 14px; 
+    font-weight: 600; 
+    font-size: 13px; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; }
+  .app-wf-pb { 
+    padding: 14px; 
+  }
+  
+  .mat-expansion-panel-body {
+    padding: 0 !important;
+  }
 }
 
 .app-wf-kv {

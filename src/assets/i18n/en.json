@@ -598,6 +598,7 @@
       "editor_pdf": "PDF",
       "editor_comment": "Comment",
       "editor_ocr": "OCR",
+      "editor_dc": "Dublin Core XML",
       "editor_mods": "MODS XML",
       "editor_atm": "Administrative and technical metadata",
       "editor_metadata": "Metadata",
@@ -807,6 +808,10 @@
       },
       "markSequence": "Mark sequence",
       "markSequenceSaved": "Saved successfully"
+    },
+    "dc": {
+      "loadError": "Failed to load Dublin Core.",
+      "unavailable": "Dublin Core is not available for this object."
     },
     "mods": {
       "realtime_on": "Realtime",
@@ -2850,8 +2855,9 @@
     "task": "Task",
     "job": "Job",
     "job_detail": "Job detail",
+    "open_job_detail": "open job detail",
     "create_new": "Create new job",
-    "create_new_subjob": "Subjob",
+    "create_new_subjob": "Create new subjob",
     "create_new_object": "Create new object",
     "remove_job": "Remove job(s)",
     "add_step": "Add step",
@@ -3298,6 +3304,7 @@
     "structure-grid": "Grid",
     "structure-icons": "Previews",
     "metadata": "Descriptive Metadata",
+    "dc": "Dublin Core XML",
     "mods": "Mods XML",
     "atm": "Administrative and technical metadata",
     "ocr": "OCR",
@@ -4166,9 +4173,13 @@
       "eventCreation": "Image file creation",
       "eventXmlCreation": "XML creation",
       "eventDeletion": "Deletion",
+      "eventPostprocessing": "Scan postprocessing",
       "objectPreservationArchival": "Archival image file",
       "objectPreservationAlto": "ALTO XML",
-      "objectDeletionTif": "Deleted TIFF"
+      "objectDeletionTif": "Deleted TIFF",
+      "objectPreservationTif": "Preserved TIFF",
+      "objectPreservationSource": "Original scan (SOURCE)",
+      "objectPostprocessingTif": "Postprocessed TIFF (RAW)"
     }
   },
   "validityOptions": {

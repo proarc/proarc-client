@@ -1,0 +1,21 @@
+<div class="app-fxLayout app-column app-fill">
+  <div class="app-fxLayout app-row app-center-v app-toolbar app-wrap app-view-mods">
+    <app-editor-switcher class="app-fxLayout app-row app-center-v" [panelType]="panelType()"
+      (onChangeEditorType)="onChangePanelType.emit($event)"></app-editor-switcher>
+    <button mat-icon-button (click)="reload()" [disabled]="state === 'loading' || !layout.lastSelectedItem() || layout.lastSelectedItem().notSaved"
+      [matTooltip]="'editor.mods.refresh' | translate" [attr.aria-label]="'editor.mods.refresh' | translate">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+  <div class="app-fxFlex app-oa-y" aria-live="polite">
+    @if (state === 'loading') {
+      <mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
+    } @else if (state === 'success') {
+      <div class="app-fxLayout app-column app-fill app-view-edit">
+        <pre class="app-xml-content"><code [highlight]="xml" language="xml"></code></pre>
+      </div>
+    } @else {
+      <p class="app-m-4">{{ (state === 'error' ? 'editor.dc.loadError' : 'editor.dc.unavailable') | translate }}</p>
+    }
+  </div>
+</div>

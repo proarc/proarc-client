@@ -42,7 +42,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       const icons = inject(MatIconRegistry);
       const sanitizer = inject(DomSanitizer);
-      for (const name of ['mods', 'premis', 'copyright', 'mods-xml', 'premis-xml', 'copyright-xml']) {
+      for (const name of ['mods', 'premis', 'copyright', 'mods-xml', 'dc-xml', 'premis-xml', 'copyright-xml']) {
         icons.addSvgIcon(name, sanitizer.bypassSecurityTrustResourceUrl(`assets/img/icons/${name}.svg`));
       }
     }),

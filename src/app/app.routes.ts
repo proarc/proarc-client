@@ -24,6 +24,7 @@ import { SoftwareListComponent } from './pages/software/software-list.component'
 import { SoftwareDetailComponent } from './pages/software/software-detail.component';
 import { Workflow2Component } from './pages/workflow2/workflow2.component';
 import { JobComponent } from './pages/workflow2/job/job.component';
+import { TasksComponent } from './pages/workflow2/tasks/tasks.component';
 
 export const routes: Routes = [
     { path: 'login', component: LoginComponent }, ,
@@ -58,6 +59,7 @@ export const routes: Routes = [
             { path: 'workflow2/labels', loadComponent: () => import('./pages/workflow-labels/workflow-labels.component').then(m => m.WorkflowLabelsComponent) },
             { path: 'workflow2/milestones', loadComponent: () => import('./pages/workflow-milestones/workflow-milestones.component').then(m => m.WorkflowMilestonesComponent) },
             { path: 'workflow2/milestones/:id', loadComponent: () => import('./pages/workflow-milestones/workflow-milestones.component').then(m => m.WorkflowMilestonesComponent) },
+            { path: 'workflow2/tasks', component: TasksComponent },
             { path: 'workflow2/:id', component: JobComponent },
 
             { path: 'workflow',

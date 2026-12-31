@@ -1,0 +1,30 @@
+@if (loading()) {
+<mat-progress-bar mode="indeterminate" class="app-progress-bar"></mat-progress-bar>
+}
+
+<div class="app-fxLayout app-column app-fill app-editor-wrapper" [class.app-loading]="loading()">
+  <div class="app-fxLayout app-row app-center-v app-gap-4 app-breadcrumbsbar">
+    <div class="app-fxLayout app-row app-center-v app-inner">
+      <a routerLink="/"><mat-icon>home</mat-icon></a>
+      <span class="app-separator">/</span>
+      <a routerLink="/workflow2">{{ 'navbar.my_tasks' | translate }}</a>
+    </div>
+    
+  </div>
+  <div class="app-fxLayout app-row app-center-v app-gap-4 app-breadcrumbsbar">
+    <button (click)="getTasks()" mat-icon-button [title]="'button.refresh' | translate"><mat-icon>sync</mat-icon></button>
+  </div>
+  <div class="app-fxFlex app-oh app-oa-y">
+    
+    <app-user-table-colored 
+      [withFilters]="true" (sortBy)="sortTable($event)" 
+      (selectItem)="taskClick($event)"
+      [initFilters]="filters"
+      (onFilter)="filter($event)" 
+      (onFiltersChanged)="selectView($event)"
+      (openItem)="openTask($event)" 
+      [colsSettingsName]="'columnsWorkFlowTasks'"
+      [items]="tasks" [actions]="actions"
+      [lists]="wfconfig.lists"></app-user-table-colored>
+
+  </div>

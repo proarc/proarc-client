@@ -7,6 +7,7 @@ import { Configuration } from '../../shared/configuration';
 import { TranslateModule } from '@ngx-translate/core';
 import { DocumentItem } from '../../model/documentItem.model';
 import { EditorModsComponent } from "../../editors/editor-mods/editor-mods.component";
+import { EditorDcComponent } from '../../editors/editor-dc/editor-dc.component';
 import { EditorStructureComponent } from "../../editors/editor-structure/editor-structure.component";
 import { EditorOcrComponent } from "../../editors/editor-ocr/editor-ocr.component";
 import { MediaComponent } from "../media/media.component";
@@ -31,7 +32,7 @@ import { EditorPremisComponent } from '../../editors/editor-premis/editor-premis
 
 @Component({
   selector: 'app-panel',
-  imports: [TranslateModule, EditorModsComponent, EditorStructureComponent, EditorOcrComponent, MediaComponent, ViewerComponent, MatCardModule, MatIconModule, EditorCommentComponent, EditorAtmComponent, EditorAtmMultipleComponent, EditorPageComponent, EditorPagesComponent, EditorAudioPagesComponent, EditorAudioPageComponent, EditorTreeComponent, EditorMetadataComponent, SongComponent, EditorIssuesComponent, EditorSwitcherComponent, EditorPremisComponent],
+  imports: [TranslateModule, EditorModsComponent, EditorDcComponent, EditorStructureComponent, EditorOcrComponent, MediaComponent, ViewerComponent, MatCardModule, MatIconModule, EditorCommentComponent, EditorAtmComponent, EditorAtmMultipleComponent, EditorPageComponent, EditorPagesComponent, EditorAudioPagesComponent, EditorAudioPageComponent, EditorTreeComponent, EditorMetadataComponent, SongComponent, EditorIssuesComponent, EditorSwitcherComponent, EditorPremisComponent],
   templateUrl: './panel.component.html',
   styleUrl: './panel.component.scss'
 })

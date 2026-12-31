@@ -52,6 +52,9 @@
     <app-editor-mods [panel]="panel()" [panelType]="panelType"
       (onChangePanelType)="changePanelType($event)"></app-editor-mods>
     }
+    @case ('dc') {
+    <app-editor-dc [panelType]="panelType" (onChangePanelType)="changePanelType($event)"></app-editor-dc>
+    }
     @case ('ocr') {
     <app-editor-ocr [panel]="panel()" [pid]="lastSelectedItem().pid" [panelType]="panelType"
       (onChangePanelType)="changePanelType($event)"></app-editor-ocr>
