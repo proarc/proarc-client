@@ -1,17 +1,13 @@
 {
   "name": "proarc-client",
-  "version": "v2.5.10",
+  "version": "v2.5.11",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
     "build": "node git-version.js && ng build",
     "build.notag": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "test.notifications": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.notifications.spec.json --include=src/app/pages/notifications/notifications.spec.ts --include=src/app/pages/notifications/notification-preferences.spec.ts --include=src/app/pages/chat/chat.spec.ts",
-    "test.ltp": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.ltp.spec.json --include=src/app/model/documentItem.ltp.spec.ts --include=src/app/pages/process-management/process-management.component.spec.ts",
-    "test.keycloak": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.keycloak.spec.json --include=src/app/services/keycloak-auth.service.spec.ts --include=src/app/shared/bearer.interceptor.spec.ts --include=src/app/pages/login/login.component.spec.ts",
-    "test.milestones": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.milestones.spec.json --include=src/app/pages/workflow-milestones/**/*.spec.ts --include=src/app/pages/workflow2/job/workflow-job-milestone.component.spec.ts --include=src/app/pages/workflow2/job/workflow-job-group.component.spec.ts --include=src/app/pages/workflow2/job/workflow-job-user.component.spec.ts --include=src/app/services/workflow-task-assignment.spec.ts --include=src/app/pages/workflow-labels/workflow-labels.spec.ts --include=src/app/pages/workflow-groups/workflow-groups.spec.ts"
+    "test": "ng test"
   },
   "private": true,
   "dependencies": {

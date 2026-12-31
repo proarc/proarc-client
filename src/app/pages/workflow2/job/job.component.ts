@@ -45,8 +45,8 @@ import { MatTableModule } from '@angular/material/table';
     AngularSplitModule, MatExpansionModule, MatTableModule,
     WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent,
-    WorkflowJobGroupComponent, WorkflowJobUserComponent, MaterialEditComponent], MatTooltipModule, MatButtonModule, FormsModule, MatDialogModule, RouterModule, TranslateModule, DatePipe, ProtectedResourcePipe, AsyncPipe,
-    WorkflowJobConversationComponent, MatIconModule, MatProgressBarModule, MatFormFieldModule, MatInputModule, MatSelectModule, WorkflowJobLabelsComponent, WorkflowJobGroupComponent, WorkflowJobUserComponent, WorkflowJobMilestoneComponent],
+    WorkflowJobGroupComponent, WorkflowJobUserComponent, WorkflowJobMilestoneComponent,
+    MaterialEditComponent, MatTooltipModule, MatButtonModule, MatDialogModule],
   templateUrl: './job.component.html',
   styleUrl: './job.component.scss'
 })

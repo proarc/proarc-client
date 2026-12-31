@@ -1,0 +1,40 @@
+@if (effectiveProvider === 'pero') {
+  <mat-form-field [appearance]="settings.appearance">
+    <mat-label>{{ 'ocr.peroEngine' | translate }}</mat-label>
+    <mat-select [ngModel]="selection.peroOcrEngine || ''" (ngModelChange)="selectEngine($event)"
+                [disabled]="state !== 'ready' || empty">
+      @for (engine of engines; track engine.id) {
+        <mat-option [value]="engine.id" [matTooltip]="engine.description">{{ engine.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}
+@if (effectiveProvider === 'tuzka') {
+  <mat-form-field [appearance]="settings.appearance">
+    <mat-label>{{ 'ocr.tuzkaEngine' | translate }}</mat-label>
+    <mat-select [ngModel]="selection.tuzkaOcrEngine || ''" (ngModelChange)="selectDomain($event)"
+                [disabled]="state !== 'ready' || empty">
+      @for (domain of domains; track domain.id) {
+        <mat-option [value]="domain.id">
+          @if (domainTranslationKey(domain.id); as key) {
+            {{ key | translate }}
+          } @else {
+            {{ domain.label }}
+          }
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}
+@if (state === 'loading') {
+  <div class="app-ocr-status" role="status">
+    <span>{{ 'ocr.loading' | translate }}</span>
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  </div>
+}
+@if (state === 'error' || empty) {
+  <div class="app-ocr-status" role="alert">
+    <span>{{ (empty ? 'ocr.noModels' : 'ocr.loadError') | translate }}</span>
+    <button mat-button type="button" (click)="loadModels()">{{ 'ocr.retry' | translate }}</button>
+  </div>
+}

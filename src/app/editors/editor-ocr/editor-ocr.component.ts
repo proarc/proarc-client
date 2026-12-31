@@ -1,10 +1,10 @@
 
-import { Component, OnInit, input, output, effect } from '@angular/core';
+import { Component, input, output, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ILayoutPanel } from '../../dialogs/layout-admin/layout-admin.component';
 import { Ocr } from '../../model/ocr.model';
 import { ApiService } from '../../services/api.service';
@@ -12,11 +12,13 @@ import { LayoutService } from '../../services/layout-service';
 import { UIService } from '../../services/ui.service';
 import { EditorSwitcherComponent } from '../editor-switcher/editor-switcher.component';
 import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from "@angular/material/menu";
-import { PeroModel } from '../../model/pero.model';
+import { MatDialog } from '@angular/material/dialog';
+import { finalize } from 'rxjs';
+import { GenerateOcrDialogComponent } from '../../dialogs/generate-ocr-dialog/generate-ocr-dialog.component';
+import { OcrOptions } from '../../model/ocr-options.model';
 
 @Component({
-  imports: [TranslateModule, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, EditorSwitcherComponent, MatMenuModule],
+  imports: [TranslateModule, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, EditorSwitcherComponent],
   selector: 'app-editor-ocr',
   templateUrl: './editor-ocr.component.html',
   styleUrls: ['./editor-ocr.component.scss']
@@ -48,12 +50,14 @@ export class EditorOcrComponent {
   ocr: Ocr;
   anyChange: boolean;
 
-  pero: PeroModel[] = [];
+  generating = false;
 
   constructor(
     public layout: LayoutService,
     private api: ApiService,
-    private ui: UIService) {
+    private ui: UIService,
+    private dialog: MatDialog,
+    private translator: TranslateService) {
     effect(() => {
       const pid = this.pid();
       if (!pid) {
@@ -64,12 +68,6 @@ export class EditorOcrComponent {
       this.layout.clearPanelEditing();
       this.loadOcr(pid);
     });
-  }
-
-  ngOnInit() {
-    this.api.getPero().subscribe((pero: PeroModel[] ) => {
-          this.pero = pero;
-        });
   }
 
   loadOcr(pid: string) {
@@ -118,17 +116,26 @@ export class EditorOcrComponent {
     this.onChangePanelType.emit(t);
   }
 
-  onPERO(p: PeroModel) {
-    this.api.generateAlto(this.pid(), p.id).subscribe(response => {
-      if (response.response.errors) {
-        this.state = 'error';
-        this.ui.showErrorDialogFromObject(response.response.errors);
-      } else {
-        this.state = 'success';
-        this.ui.showInfoSnackBar(response.response.data[0].msg)
-      }
+  onGenerateOcr() {
+    const pid = this.pid();
+    if (!pid || this.editting || this.anyChange || this.generating) return;
+    this.dialog.open<GenerateOcrDialogComponent, void, OcrOptions>(GenerateOcrDialogComponent, {
+      width: '560px', maxWidth: '95vw'
+    }).afterClosed().subscribe(options => {
+      if (!options || pid !== this.pid()) return;
+      this.generating = true;
+      this.api.generateAlto(pid, options).pipe(finalize(() => this.generating = false)).subscribe({
+        next: response => {
+          if (response?.response?.errors) {
+            this.ui.showErrorDialogFromObject(response.response.errors);
+          } else if (response?.response?.data?.length) {
+            this.ui.showInfoSnackBar(this.translator.instant('ocr.scheduled'));
+          } else {
+            this.ui.showErrorSnackBar(this.translator.instant('ocr.scheduleError'));
+          }
+        },
+        error: () => this.ui.showErrorSnackBar(this.translator.instant('ocr.scheduleError'))
+      });
     });
-
   }
-
 }

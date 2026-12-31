@@ -261,6 +261,7 @@
     'externalProfile.cesnetCheck',
     'externalProfile.thumbnail',
     'externalProfile.pero',
+    'externalProfile.tuzka',
     'externalProfile.pdfa',
     'internalProfile.indexObjectsToSolr',
     'internalProfile.indexParentsToSolr',

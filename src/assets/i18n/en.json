@@ -1,4 +1,33 @@
 {
+  "ocr": {
+    "provider": "OCR service",
+    "configuredProvider": "Use server configuration",
+    "engine": "OCR engine",
+    "peroEngine": "PERO OCR engine",
+    "tuzkaEngine": "Tužka OCR engine",
+    "domain": "Tužka engine",
+    "defaultModel": "Server default",
+    "loading": "Loading OCR models…",
+    "loadError": "OCR models could not be loaded. Try again.",
+    "noModels": "The service offers no OCR models.",
+    "retry": "Try again",
+    "action": "Generate ALTO and OCR",
+    "dialogTitle": "Generate ALTO and OCR",
+    "dialogMessage": "Select an OCR engine. Processing runs in the background and replaces this object’s ALTO and OCR text when complete.",
+    "schedule": "Schedule OCR",
+    "scheduled": "ALTO and OCR generation has been scheduled. Follow its progress in process management.",
+    "scheduleError": "OCR generation could not be scheduled.",
+    "providers": {
+      "pero": "PERO OCR",
+      "tuzka": "Tužka OCR"
+    },
+    "domains": {
+      "default": "Default engine",
+      "print": "Printed text",
+      "handwritten": "Handwriting",
+      "kramarky": "Broadsheet prints"
+    }
+  },
   "workflowMilestones": {
     "title": "Jobs group",
     "name": "Name",
@@ -3932,6 +3961,7 @@
       "externalProfile.cesnetCheck": "External - CESNET status check",
       "externalProdile.cesnetCheck": "External - CESNET status check",
       "externalProfile.pero": "External - Pero",
+      "externalProfile.tuzka": "External - Tužka OCR",
       "externalProfile.pdfa": "External - Generate PDF-A",
       "externalProfile.thumbnail": "External - Generate PDF thumbnail"
     },

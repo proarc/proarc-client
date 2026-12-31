@@ -35,6 +35,7 @@ import { Metadata } from '../model/metadata.model';
 import { AudioPagesUpdateHolder } from '../editors/editor-audioPages/editor-audioPages.component';
 import { PageUpdateHolder } from './layout-service';
 import { PeroModel } from '../model/pero.model';
+import { OcrDefaults, OcrOptions, TuzkaOcrDomain } from '../model/ocr-options.model';
 import { MetakatModel } from '../model/metakat.model';
 import { ObjectDistributionRequest } from '../model/object-distribution.model';
 import { Software, SoftwarePage } from '../model/software.model';
@@ -555,9 +556,31 @@ export class ApiService {
       .pipe(map((response: any) => Profile.fromJsonArray(response['response']['data'])));
   }
 
-  getPero(): Observable<PeroModel[]> {
-    return this.get('valuemap/pero')
-      .pipe(map((response: any) => response['response']['data'][0]? response['response']['data'][0].values : []));
+  getPero(profileId?: string): Observable<PeroModel[]> {
+    return this.getOcrValueMap<PeroModel>('valuemap/pero', profileId);
+  }
+
+  getTuzkaOcrDomains(profileId?: string): Observable<TuzkaOcrDomain[]> {
+    return this.getOcrValueMap<TuzkaOcrDomain>('valuemap/tuzka', profileId);
+  }
+
+  getOcrDefaults(profileId?: string): Observable<OcrDefaults> {
+    return this.getOcrValueMap<OcrDefaults>('valuemap/ocr', profileId).pipe(map(values => {
+      const defaults = values[0];
+      if (!defaults || !['pero', 'tuzka'].includes(defaults.ocrProvider)) throw new Error('OCR defaults unavailable');
+      return defaults;
+    }));
+  }
+
+  private getOcrValueMap<T>(path: string, profileId?: string): Observable<T[]> {
+    return this.get(path, profileId ? {profile: profileId} : {}).pipe(map((result: any) => {
+      const response = result?.response;
+      const values = response?.data?.[0]?.values;
+      if (response?.errors || response?.status < 0 || !Array.isArray(values)) {
+        throw new Error('OCR models unavailable');
+      }
+      return values as T[];
+    }));
   }
 
   getMetakat(): Observable<MetakatModel[]> {
@@ -820,12 +843,23 @@ export class ApiService {
     return this.put('object/ocr', data).pipe(map((response: any) => Ocr.fromJson(response['record'])));
   }
 
-  generateAlto(pid: string, peroId: string): Observable<any> {
-    let data = `pid=${pid}`;
-    if (peroId) {
-      data += `&peroOcrEngine=${peroId}`;
-    }
+  generateAlto(pid: string, options: OcrOptions = {}): Observable<any> {
+    const data = this.appendOcrOptions(`pid=${encodeURIComponent(pid)}&nightOnly=${!!options.nightOnly}`, options);
     return this.post('object/generateAlto', data);
+  }
+
+  private appendOcrOptions(data: string, options: OcrOptions = {}, legacyPeroId?: string): string {
+    const engine = options.peroOcrEngine ?? legacyPeroId;
+    const provider = options.ocrProvider || (engine != null && engine !== '' ? 'pero' : undefined);
+    let params = new HttpParams();
+    if (provider) params = params.set('ocrProvider', provider);
+    if (provider === 'tuzka') {
+      if (options.tuzkaOcrEngine) params = params.set('tuzkaOcrEngine', options.tuzkaOcrEngine);
+    } else if (engine != null && engine !== '') {
+      params = params.set('peroOcrEngine', engine);
+    }
+    const extra = params.toString();
+    return extra ? data + '&' + extra : data;
   }
 
 
@@ -1273,7 +1307,7 @@ export class ApiService {
     return this.put('import/batch', data).pipe(map((response: any) => Batch.fromJson(response['response']['data'][0])));
   }
 
-  createImportBatch(path: string, profile: string, indices: boolean, generatePageType: boolean, nightOnly: boolean, device: string, software: string, priority: string, peroId: string, metakatId: string, pids: string[] = null): Observable<any> {
+  createImportBatch(path: string, profile: string, indices: boolean, generatePageType: boolean, nightOnly: boolean, device: string, software: string, priority: string, peroId: string, metakatId: string, pids: string[] = null, ocr: OcrOptions = {}): Observable<any> {
     let data = `folderPath=${path}&profile=${profile}&nightOnly=${nightOnly}&priority=${priority}`;
     if (indices !== null && indices !== undefined) {
       data += `&indices=${indices}`;
@@ -1287,9 +1321,7 @@ export class ApiService {
     if (software) {
       data += `&software=${software}`;
     }
-    if (peroId) {
-      data += `&peroOcrEngine=${peroId}`;
-    }
+    data = this.appendOcrOptions(data, ocr, peroId);
     if (metakatId) {
       data += `&metakatEngine=${metakatId}`;
     }
@@ -1304,7 +1336,7 @@ export class ApiService {
     return this.post('import/batch/unlockFolder', data);
   }
 
-  createImportBatches(paths: string[], profile: string, indices: boolean, generatePageType: boolean, device: string, software: string, peroId: string, metakatId: string, pids: string[] = null, nightOnly: boolean, priority: string) {
+  createImportBatches(paths: string[], profile: string, indices: boolean, generatePageType: boolean, device: string, software: string, peroId: string, metakatId: string, pids: string[] = null, nightOnly: boolean, priority: string, ocr: OcrOptions = {}) {
     let data = `folderPath=[${paths}]&profile=${profile}&nightOnly=${nightOnly}&priority=${priority}`;
     if (indices !== null && indices !== undefined) {
       data += `&indices=${indices}`;
@@ -1318,9 +1350,7 @@ export class ApiService {
     if (software) {
       data += `&software=${software}`;
     }
-    if (peroId) {
-      data += `&peroOcrEngine=${peroId}`;
-    }
+    data = this.appendOcrOptions(data, ocr, peroId);
     if (metakatId) {
       data += `&metakatEngine=${metakatId}`;
     }
